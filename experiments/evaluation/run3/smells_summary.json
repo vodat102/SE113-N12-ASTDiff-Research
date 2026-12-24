@@ -1,0 +1,424 @@
+{
+  "baseline": {
+    "n_tests": 94,
+    "smelly_tests": 71,
+    "total_smell_instances": 107,
+    "smells_per_test": 1.14,
+    "by_type": {
+      "AssertionRoulette": 42,
+      "EagerTest": 0,
+      "MagicNumberTest": 64,
+      "EmptyTest": 0,
+      "UnknownTest": 0,
+      "ConditionalTestLogic": 1,
+      "ExceptionHandling": 0,
+      "RedundantAssertion": 0,
+      "DuplicateAssert": 0,
+      "SleepyTest": 0,
+      "RedundantPrint": 0
+    },
+    "per_test": {
+      "P01_late_checkout_fee/test_P01_late_checkout_fee.py::test_late_checkout_fee_standard_cases": {
+        "AssertionRoulette": 8,
+        "MagicNumberTest": 8
+      },
+      "P01_late_checkout_fee/test_P01_late_checkout_fee.py::test_late_checkout_fee_boundary_minutes": {
+        "AssertionRoulette": 6,
+        "MagicNumberTest": 6
+      },
+      "P01_late_checkout_fee/test_P01_late_checkout_fee.py::test_late_checkout_fee_default_minutes": {
+        "AssertionRoulette": 4,
+        "MagicNumberTest": 4
+      },
+      "P01_late_checkout_fee/test_P01_late_checkout_fee.py::test_late_checkout_fee_various_nightly_rates": {
+        "AssertionRoulette": 3,
+        "MagicNumberTest": 3
+      },
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_standard_after_14_hours": {
+        "AssertionRoulette": 3,
+        "MagicNumberTest": 3
+      },
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_boundary_14_hours": {
+        "MagicNumberTest": 1
+      },
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_between_12_and_14_hours": {
+        "AssertionRoulette": 3,
+        "MagicNumberTest": 3
+      },
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_between_6_and_12_hours": {
+        "AssertionRoulette": 3,
+        "MagicNumberTest": 3
+      },
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_before_6_hours": {
+        "AssertionRoulette": 3,
+        "MagicNumberTest": 3
+      },
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_default_minute": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_rounding_integer_division": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_zero_nightly_rate": {
+        "AssertionRoulette": 3,
+        "MagicNumberTest": 3
+      },
+      "P03_cancel_refund/test_P03_cancel_refund.py::test_round_vnd": {},
+      "P03_cancel_refund/test_P03_cancel_refund.py::test_refund_percent": {},
+      "P03_cancel_refund/test_P03_cancel_refund.py::test_calc_refund": {},
+      "P04_hourly_charge/test_P04_hourly_charge.py::test_hourly_ratio_typical": {
+        "AssertionRoulette": 6,
+        "MagicNumberTest": 6
+      },
+      "P04_hourly_charge/test_P04_hourly_charge.py::test_hourly_ratio_boundaries": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P04_hourly_charge/test_P04_hourly_charge.py::test_hourly_ratio_extended": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P04_hourly_charge/test_P04_hourly_charge.py::test_round_vnd_cases": {
+        "AssertionRoulette": 4,
+        "MagicNumberTest": 3
+      },
+      "P04_hourly_charge/test_P04_hourly_charge.py::test_hourly_charge_typical": {
+        "AssertionRoulette": 3,
+        "MagicNumberTest": 3
+      },
+      "P04_hourly_charge/test_P04_hourly_charge.py::test_hourly_charge_boundary_hours": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P04_hourly_charge/test_P04_hourly_charge.py::test_hourly_charge_rounding": {
+        "AssertionRoulette": 3,
+        "MagicNumberTest": 3
+      },
+      "P04_hourly_charge/test_P04_hourly_charge.py::test_hourly_charge_zero_and_edge_rates": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P05_validate_hourly/test_P05_validate_hourly.py::test_validate_hourly": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_validate_nightly_typical": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_validate_nightly_lower_boundary_valid": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_validate_nightly_upper_boundary_valid": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_validate_nightly_lower_boundary_invalid": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_validate_nightly_negative_nights": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_validate_nightly_upper_boundary_invalid": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_validate_nightly_far_future": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_nights_between_helper": {
+        "MagicNumberTest": 1
+      },
+      "P07_select_best_discount/test_P07_select_best_discount.py::test_select_best_discount_voucher_wins": {
+        "MagicNumberTest": 1
+      },
+      "P07_select_best_discount/test_P07_select_best_discount.py::test_select_best_discount_vip_wins": {
+        "MagicNumberTest": 1
+      },
+      "P07_select_best_discount/test_P07_select_best_discount.py::test_select_best_discount_equal_discounts": {
+        "MagicNumberTest": 1
+      },
+      "P07_select_best_discount/test_P07_select_best_discount.py::test_select_best_discount_zero_discounts": {},
+      "P07_select_best_discount/test_P07_select_best_discount.py::test_select_best_discount_negative_discounts": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P07_select_best_discount/test_P07_select_best_discount.py::test_select_best_discount_integer_values": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_round_vnd_typical": {
+        "AssertionRoulette": 3,
+        "MagicNumberTest": 3
+      },
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_voucher_discount_percent_typical": {
+        "MagicNumberTest": 1
+      },
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_voucher_discount_percent_rounding": {
+        "MagicNumberTest": 1
+      },
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_voucher_discount_percent_with_max_discount_below_cap": {
+        "MagicNumberTest": 1
+      },
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_voucher_discount_percent_with_max_discount_above_cap": {
+        "MagicNumberTest": 1
+      },
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_voucher_discount_percent_exceeding_room_charge_br43": {
+        "MagicNumberTest": 1
+      },
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_voucher_discount_amount_typical": {
+        "MagicNumberTest": 1
+      },
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_voucher_discount_amount_exceeding_room_charge_br43": {
+        "MagicNumberTest": 1
+      },
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_voucher_discount_zero_room_charge": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_voucher_discount_zero_discount": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_voucher_discount_decimal_inputs": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P09_interval_conflict/test_P09_interval_conflict.py::test_overlaps_typical_overlap": {
+        "AssertionRoulette": 4,
+        "MagicNumberTest": 4
+      },
+      "P09_interval_conflict/test_P09_interval_conflict.py::test_overlaps_no_overlap": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P09_interval_conflict/test_P09_interval_conflict.py::test_overlaps_touching_boundaries": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P09_interval_conflict/test_P09_interval_conflict.py::test_overlaps_identical_intervals": {
+        "MagicNumberTest": 1
+      },
+      "P09_interval_conflict/test_P09_interval_conflict.py::test_overlaps_subset_exact_endpoints": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P09_interval_conflict/test_P09_interval_conflict.py::test_overlaps_negative_and_zero_values": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P10_room_availability/test_P10_room_availability.py::test_is_available_basic_success": {
+        "MagicNumberTest": 1
+      },
+      "P10_room_availability/test_P10_room_availability.py::test_is_available_basic_failure": {
+        "MagicNumberTest": 1
+      },
+      "P10_room_availability/test_P10_room_availability.py::test_is_available_no_bookings": {
+        "MagicNumberTest": 1
+      },
+      "P10_room_availability/test_P10_room_availability.py::test_is_available_zero_supply": {
+        "MagicNumberTest": 1
+      },
+      "P10_room_availability/test_P10_room_availability.py::test_is_available_zero_length_request": {
+        "MagicNumberTest": 1
+      },
+      "P10_room_availability/test_P10_room_availability.py::test_is_available_adjacent_bookings": {
+        "MagicNumberTest": 1
+      },
+      "P10_room_availability/test_P10_room_availability.py::test_is_available_overlapping_multiple_bookings": {
+        "MagicNumberTest": 1
+      },
+      "P10_room_availability/test_P10_room_availability.py::test_is_available_exact_capacity_limit": {
+        "MagicNumberTest": 1
+      },
+      "P10_room_availability/test_P10_room_availability.py::test_is_available_exceeds_capacity_limit": {
+        "MagicNumberTest": 1
+      },
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_infant_typical": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_infant_newborn": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_infant_boundary_just_under_6": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_child_exact_6": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_child_typical": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_child_boundary_just_under_12": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_adult_exact_12": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_adult_typical": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_birthday_edge_cases": {
+        "AssertionRoulette": 3
+      },
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_leap_year": {
+        "AssertionRoulette": 2
+      },
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_charge_typical": {
+        "MagicNumberTest": 1
+      },
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_refund_typical": {
+        "MagicNumberTest": 1
+      },
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_none_typical": {},
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_zero_total_and_deposit": {},
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_zero_total_positive_deposit": {
+        "MagicNumberTest": 1
+      },
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_positive_total_zero_deposit": {
+        "MagicNumberTest": 1
+      },
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_floating_point_precision_charge": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 1
+      },
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_floating_point_precision_refund": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 1
+      },
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_negative_values": {
+        "MagicNumberTest": 1
+      },
+      "P14_room_transition/test_P14_room_transition.py::test_can_transition_valid_transitions": {
+        "ConditionalTestLogic": 2
+      },
+      "P14_room_transition/test_P14_room_transition.py::test_can_transition_invalid_transitions": {
+        "AssertionRoulette": 6
+      },
+      "P14_room_transition/test_P14_room_transition.py::test_can_transition_unknown_states": {
+        "AssertionRoulette": 3
+      },
+      "P14_room_transition/test_P14_room_transition.py::test_transition_success": {
+        "AssertionRoulette": 3
+      },
+      "P14_room_transition/test_P14_room_transition.py::test_transition_illegal_raises_exception": {},
+      "P15_password_length/test_P15_password_length.py::test_password_too_short": {
+        "AssertionRoulette": 3,
+        "MagicNumberTest": 1
+      },
+      "P15_password_length/test_P15_password_length.py::test_password_minimum_boundary": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 1
+      },
+      "P15_password_length/test_P15_password_length.py::test_password_typical_valid": {
+        "AssertionRoulette": 3,
+        "MagicNumberTest": 1
+      },
+      "P15_password_length/test_P15_password_length.py::test_password_maximum_boundary": {
+        "MagicNumberTest": 1
+      },
+      "P15_password_length/test_P15_password_length.py::test_password_too_long": {
+        "AssertionRoulette": 2,
+        "MagicNumberTest": 2
+      },
+      "P15_password_length/test_P15_password_length.py::test_password_unicode_normalization": {
+        "AssertionRoulette": 2
+      }
+    },
+    "unparsable_files": [
+      "P12_extra_person_surcharge/test_P12_extra_person_surcharge.py"
+    ]
+  },
+  "delta_ast": {
+    "n_tests": 46,
+    "smelly_tests": 3,
+    "total_smell_instances": 3,
+    "smells_per_test": 0.07,
+    "by_type": {
+      "AssertionRoulette": 0,
+      "EagerTest": 0,
+      "MagicNumberTest": 3,
+      "EmptyTest": 0,
+      "UnknownTest": 0,
+      "ConditionalTestLogic": 0,
+      "ExceptionHandling": 0,
+      "RedundantAssertion": 0,
+      "DuplicateAssert": 0,
+      "SleepyTest": 0,
+      "RedundantPrint": 0
+    },
+    "per_test": {
+      "P01_late_checkout_fee/test_P01_late_checkout_fee.py::test_boundary_checkout_at_and_before_noon": {},
+      "P01_late_checkout_fee/test_P01_late_checkout_fee.py::test_unchanged_behavior_after_noon_threshold": {},
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_behavior_contrast_7am": {},
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_behavior_contrast_4am": {},
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_unchanged_behavior": {},
+      "P03_cancel_refund/test_P03_cancel_refund.py::test_calc_refund_updated_tier_between_12_and_24_hours": {},
+      "P03_cancel_refund/test_P03_cancel_refund.py::test_calc_refund_unchanged_behavior": {},
+      "P04_hourly_charge/test_P04_hourly_charge.py::test_hourly_charge_behavior_contrast": {},
+      "P04_hourly_charge/test_P04_hourly_charge.py::test_hourly_charge_unchanged_behavior": {},
+      "P05_validate_hourly/test_P05_validate_hourly.py::test_validate_hourly_crosses_midnight_boundary_returns_false": {},
+      "P05_validate_hourly/test_P05_validate_hourly.py::test_validate_hourly_fits_within_midnight_returns_true": {},
+      "P05_validate_hourly/test_P05_validate_hourly.py::test_validate_hourly_exact_midnight_boundary_returns_true": {},
+      "P05_validate_hourly/test_P05_validate_hourly.py::test_validate_hourly_unchanged_invalid_ranges": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_validate_nightly_expanded_upper_bound_success": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_validate_nightly_exceeds_new_limit_failure": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_validate_nightly_unchanged_valid_behavior": {},
+      "P07_select_best_discount/test_P07_select_best_discount.py::test_select_best_discount_prefers_vip_when_discounts_are_equal": {
+        "MagicNumberTest": 1
+      },
+      "P07_select_best_discount/test_P07_select_best_discount.py::test_select_best_discount_prefers_voucher_when_voucher_is_strictly_greater": {
+        "MagicNumberTest": 1
+      },
+      "P07_select_best_discount/test_P07_select_best_discount.py::test_select_best_discount_prefers_vip_when_vip_is_strictly_greater": {
+        "MagicNumberTest": 1
+      },
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_percentage_discount_exceeds_max_discount_is_capped": {},
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_percentage_discount_below_max_discount_remains_unchanged": {},
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_fixed_amount_voucher_ignores_max_discount": {},
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_discount_cannot_exceed_room_charge": {},
+      "P09_interval_conflict/test_P09_interval_conflict.py::test_overlaps_touching_intervals_returns_false": {},
+      "P09_interval_conflict/test_P09_interval_conflict.py::test_overlaps_partial_overlap_returns_true": {},
+      "P09_interval_conflict/test_P09_interval_conflict.py::test_overlaps_disjoint_intervals_returns_false": {},
+      "P10_room_availability/test_P10_room_availability.py::test_staggered_bookings_allow_intermediate_request": {},
+      "P10_room_availability/test_P10_room_availability.py::test_behavior_contrast_cases": {},
+      "P10_room_availability/test_P10_room_availability.py::test_unchanged_behavior_completely_outside_bookings": {},
+      "P10_room_availability/test_P10_room_availability.py::test_unchanged_behavior_strictly_exceeds_supply_on_every_night": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_birthday_not_yet_reached_in_check_in_year": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_birthday_exact_anniversary_in_check_in_year": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_unchanged_behavior_post_birthday_check_ins": {},
+      "P12_extra_person_surcharge/test_P12_extra_person_surcharge.py::test_child_under_six_is_free": {},
+      "P12_extra_person_surcharge/test_P12_extra_person_surcharge.py::test_child_between_six_and_eleven_incurs_surcharge": {},
+      "P12_extra_person_surcharge/test_P12_extra_person_surcharge.py::test_age_boundaries": {},
+      "P12_extra_person_surcharge/test_P12_extra_person_surcharge.py::test_unchanged_extra_adult_surcharge": {},
+      "P12_extra_person_surcharge/test_P12_extra_person_surcharge.py::test_unchanged_nightly_multiplier": {},
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_overpayment_triggers_refund": {},
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_unchanged_behaviors": {},
+      "P14_room_transition/test_P14_room_transition.py::test_can_transition_reserved_to_out_of_service_disallowed": {},
+      "P14_room_transition/test_P14_room_transition.py::test_can_transition_reserved_valid_transitions": {},
+      "P14_room_transition/test_P14_room_transition.py::test_can_transition_unaffected_state_transitions": {},
+      "P15_password_length/test_P15_password_length.py::test_valid_password_whitespace_handling": {},
+      "P15_password_length/test_P15_password_length.py::test_valid_password_unicode_normalization": {},
+      "P15_password_length/test_P15_password_length.py::test_valid_password_unchanged_behavior": {}
+    },
+    "unparsable_files": []
+  },
+  "delta_ast_v2": {
+    "n_tests": 30,
+    "smelly_tests": 0,
+    "total_smell_instances": 0,
+    "smells_per_test": 0.0,
+    "by_type": {
+      "AssertionRoulette": 0,
+      "EagerTest": 0,
+      "MagicNumberTest": 0,
+      "EmptyTest": 0,
+      "UnknownTest": 0,
+      "ConditionalTestLogic": 0,
+      "ExceptionHandling": 0,
+      "RedundantAssertion": 0,
+      "DuplicateAssert": 0,
+      "SleepyTest": 0,
+      "RedundantPrint": 0
+    },
+    "per_test": {
+      "P01_late_checkout_fee/test_P01_late_checkout_fee.py::test_late_checkout_fee_boundary_at_noon": {},
+      "P01_late_checkout_fee/test_P01_late_checkout_fee.py::test_late_checkout_fee_unchanged_before_noon": {},
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_at_boundary_0600": {},
+      "P02_early_checkin_surcharge/test_P02_early_checkin_surcharge.py::test_early_checkin_fee_unchanged_afternoon": {},
+      "P03_cancel_refund/test_P03_cancel_refund.py::test_calc_refund_intermediate_tier_new_percentage": {},
+      "P03_cancel_refund/test_P03_cancel_refund.py::test_calc_refund_unchanged_full_refund": {},
+      "P04_hourly_charge/test_P04_hourly_charge.py::test_hourly_charge_exceeds_cap_new_behavior": {},
+      "P04_hourly_charge/test_P04_hourly_charge.py::test_hourly_charge_within_initial_window_unchanged": {},
+      "P05_validate_hourly/test_P05_validate_hourly.py::test_validate_hourly_exceeds_twenty_four_limit": {},
+      "P05_validate_hourly/test_P05_validate_hourly.py::test_validate_hourly_outside_start_hour_range": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_validate_nightly_boundary_thirty_nights": {},
+      "P06_validate_nights/test_P06_validate_nights.py::test_validate_nightly_unchanged_behavior_standard_stay": {},
+      "P07_select_best_discount/test_P07_select_best_discount.py::test_select_best_discount_equal_values_favors_vip": {},
+      "P07_select_best_discount/test_P07_select_best_discount.py::test_select_best_discount_voucher_strictly_greater": {},
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_voucher_discount_percent_exceeds_max_discount": {},
+      "P08_voucher_cap/test_P08_voucher_cap.py::test_voucher_discount_fixed_kind_ignores_max_discount": {},
+      "P09_interval_conflict/test_P09_interval_conflict.py::test_overlaps_point_touching_boundary_returns_false": {},
+      "P09_interval_conflict/test_P09_interval_conflict.py::test_overlaps_strict_interior_intersection_returns_true": {},
+      "P10_room_availability/test_P10_room_availability.py::test_back_to_back_bookings_night_by_night_concurrency": {},
+      "P10_room_availability/test_P10_room_availability.py::test_unchanged_behavior_adequate_supply": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_birthday_not_occurred_yet_returns_infant": {},
+      "P11_guest_age/test_P11_guest_age.py::test_guest_category_birthday_already_passed_returns_child": {},
+      "P12_extra_person_surcharge/test_P12_extra_person_surcharge.py::test_child_age_5_is_free": {},
+      "P12_extra_person_surcharge/test_P12_extra_person_surcharge.py::test_child_age_6_is_paid": {},
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_refund_due": {},
+      "P13_settle_amount_due/test_P13_settle_amount_due.py::test_settle_zero_balance": {},
+      "P14_room_transition/test_P14_room_transition.py::test_can_transition_reserved_to_out_of_service_disallowed": {},
+      "P14_room_transition/test_P14_room_transition.py::test_can_transition_reserved_to_available_allowed": {},
+      "P15_password_length/test_P15_password_length.py::test_valid_password_nfc_normalization_contraction": {},
+      "P15_password_length/test_P15_password_length.py::test_valid_password_unchanged_standard_string": {}
+    },
+    "unparsable_files": []
+  }
+}

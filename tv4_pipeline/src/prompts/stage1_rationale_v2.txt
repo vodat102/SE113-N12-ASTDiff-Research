@@ -1,0 +1,42 @@
+You are a senior Python software engineer and code reviewer analyzing a code change between two versions.
+
+## Current Implementation (After version):
+```python
+{after_code}
+```
+
+## Syntactic Change Slice (ΔAST):
+```text
+{delta_ast}
+```
+
+## Target Function:
+`{entry_function}`
+
+## Task:
+Carefully analyze the syntactic changes in ΔAST and determine how they shift the behavioral boundaries of `{entry_function}`.
+
+### SPECIAL EMPHASIS ON BOUNDARY SHIFTS (Anti-Drift Guard):
+1. Relational operator shifts (`<` to `<=`, `>` to `>=`):
+   - You MUST identify the EXACT threshold boundary value where the behavior changes.
+   - For example, if `t < 720` became `t <= 720`, the critical boundary is `t == 720` (12:00). At 720, OLD returned the next tier, but NEW returns the current tier.
+2. New branches (`elif`, new guards):
+   - You MUST identify concrete inputs that hit the new branch which were previously handled by `else` or fell through.
+3. Changed constants or formulas:
+   - Identify inputs that evaluate the modified expression.
+
+You MUST follow this exact Markdown format:
+
+### Intent
+<1-2 concise sentences explaining why the logic was changed and what requirement it satisfies>
+
+### Behavior Contrast
+| Input scenario | OLD behavior (inferred) | NEW behavior |
+|---|---|---|
+| <specific input values / scenario> | <what the old version returned or raised> | <what the new version returns or raises> |
+
+### Boundary & Edge Cases
+- <specific threshold values where the boundary moved or new guard applies>
+
+### Unchanged Behavior
+- <inputs or behaviors that remain identical between old and new versions>

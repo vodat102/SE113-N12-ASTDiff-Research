@@ -1,0 +1,22 @@
+{
+  "id": "P14_room_transition",
+  "br": "BR-65 / BR-69 / BRG-04",
+  "change_category": "DATA (transition table)",
+  "entry": "can_transition",
+  "description": "RESERVED -> OUT_OF_SERVICE is no longer allowed.",
+  "has_cosmetic_noise": true,
+  "probes": [
+    [
+      "RESERVED",
+      "OUT_OF_SERVICE"
+    ],
+    [
+      "CLEANING",
+      "OUT_OF_SERVICE"
+    ],
+    [
+      "RESERVED",
+      "AVAILABLE"
+    ]
+  ]
+}

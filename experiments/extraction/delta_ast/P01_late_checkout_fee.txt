@@ -1,0 +1,8 @@
+### ΔAST P01_late_checkout_fee
+# scope: 1/2 function(s) affected, 1 edit(s)
+[MODIFIED If-Condition] after:L3 | in def late_checkout_rate(hour, minute=0)
+    - if t < 12 * 60
+    + if t <= 12 * 60
+    • operator `<` → `<=` in `t <= 12 * 60`
+[INPUT SLICE] late_checkout_rate: hour, minute (via t)
+[CALLERS] late_checkout_rate ← late_checkout_fee

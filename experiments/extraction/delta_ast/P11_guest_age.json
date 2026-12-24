@@ -1,0 +1,64 @@
+{
+  "changed_functions": [
+    "age_at"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "age_at": {
+      "params": [
+        "dob",
+        "check_in"
+      ],
+      "via": [
+        "age",
+        "b",
+        "c"
+      ]
+    }
+  },
+  "callers": {
+    "age_at": [
+      "guest_category"
+    ]
+  },
+  "edits": [
+    {
+      "op": "MODIFIED",
+      "kind": "Return",
+      "path": "def age_at(dob, check_in)",
+      "before_lines": "L7",
+      "after_lines": "L10",
+      "details": [
+        "`c.year - b.year` → `age`"
+      ],
+      "elif_": false,
+      "function": "age_at",
+      "before_src": "return c.year - b.year",
+      "after_src": "return age"
+    },
+    {
+      "op": "INSERTED",
+      "kind": "Assign",
+      "path": "def age_at(dob, check_in)",
+      "before_lines": "",
+      "after_lines": "L7",
+      "details": [],
+      "elif_": false,
+      "function": "age_at",
+      "before_src": null,
+      "after_src": "age = c.year - b.year"
+    },
+    {
+      "op": "INSERTED",
+      "kind": "If-Branch",
+      "path": "def age_at(dob, check_in)",
+      "before_lines": "",
+      "after_lines": "L8-L9",
+      "details": [],
+      "elif_": false,
+      "function": "age_at",
+      "before_src": null,
+      "after_src": "if (c.month, c.day) < (b.month, b.day):\n    age -= 1"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+### ΔAST P10_room_availability
+# scope: 1/1 function(s) affected, 5 edit(s)
+[DELETED Assign] before:L2 | in def is_available(supply, bookings, req_start, req_end)
+    - overlapping = 0
+[DELETED Loop] before:L3-L5 | in def is_available(supply, bookings, req_start, req_end)
+    - for s, e in bookings:
+    -     if s < req_end and req_start < e:
+    -         overlapping += 1
+[DELETED Return] before:L6 | in def is_available(supply, bookings, req_start, req_end)
+    - return overlapping + 1 <= supply
+[INSERTED Loop] after:L3-L9 | in def is_available(supply, bookings, req_start, req_end)
+    + for night in range(req_start, req_end):
+    +     demand = 0
+    +     for s, e in bookings:
+    +         if s <= night < e:
+    +             demand += 1
+    +     if demand + 1 > supply:
+    +         return False
+[INSERTED Return] after:L10 | in def is_available(supply, bookings, req_start, req_end)
+    + return True
+[INPUT SLICE] is_available: bookings, req_start, req_end, supply (via demand, e, night, s)

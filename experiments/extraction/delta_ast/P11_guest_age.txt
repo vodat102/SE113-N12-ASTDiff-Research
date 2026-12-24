@@ -1,0 +1,13 @@
+### ΔAST P11_guest_age
+# scope: 1/3 function(s) affected, 3 edit(s)
+[MODIFIED Return] after:L10 | in def age_at(dob, check_in)
+    - return c.year - b.year
+    + return age
+    • `c.year - b.year` → `age`
+[INSERTED Assign] after:L7 | in def age_at(dob, check_in)
+    + age = c.year - b.year
+[INSERTED If-Branch] after:L8-L9 | in def age_at(dob, check_in)
+    + if (c.month, c.day) < (b.month, b.day):
+    +     age -= 1
+[INPUT SLICE] age_at: dob, check_in (via age, b, c)
+[CALLERS] age_at ← guest_category

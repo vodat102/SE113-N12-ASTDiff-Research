@@ -1,0 +1,6 @@
+### ΔAST P08_voucher_cap
+# scope: 1/2 function(s) affected, 1 edit(s)
+[INSERTED If-Branch] after:L12-L13 | in def voucher_discount(room_charge, kind, value, max_discount=None) > if kind == 'PERCENT'
+    + if max_discount is not None:
+    +     d = min(d, max_discount)
+[INPUT SLICE] voucher_discount: room_charge, kind, value, max_discount (via d)

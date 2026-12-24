@@ -1,0 +1,25 @@
+{
+  "id": "P01_late_checkout_fee",
+  "br": "BR-11",
+  "change_category": "ROR (relational operator)",
+  "entry": "late_checkout_fee",
+  "description": "Check-out at exactly 12:00 is no longer charged a late fee (< becomes <=).",
+  "has_cosmetic_noise": false,
+  "probes": [
+    [
+      1000000,
+      12,
+      0
+    ],
+    [
+      1000000,
+      12,
+      1
+    ],
+    [
+      1000000,
+      18,
+      1
+    ]
+  ]
+}

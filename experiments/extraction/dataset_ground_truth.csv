@@ -1,0 +1,46 @@
+pair,entry,probe_args,before_output,after_output,verdict
+P01_late_checkout_fee,late_checkout_fee,"[1000000, 12, 0]",300000,0,DIFFERENT
+P01_late_checkout_fee,late_checkout_fee,"[1000000, 12, 1]",300000,300000,same
+P01_late_checkout_fee,late_checkout_fee,"[1000000, 18, 1]",1000000,1000000,same
+P02_early_checkin_surcharge,early_checkin_fee,"[1000000, 5, 59]",500000,1000000,DIFFERENT
+P02_early_checkin_surcharge,early_checkin_fee,"[1000000, 6, 0]",500000,500000,same
+P02_early_checkin_surcharge,early_checkin_fee,"[1000000, 13, 59]",300000,300000,same
+P03_cancel_refund,calc_refund,"[300001, 12]",90000,150001,DIFFERENT
+P03_cancel_refund,calc_refund,"[300000, 23.99]",90000,150000,DIFFERENT
+P03_cancel_refund,calc_refund,"[300000, 24]",300000,300000,same
+P04_hourly_charge,hourly_charge,"[800000, 4]",360000,320000,DIFFERENT
+P04_hourly_charge,hourly_charge,"[800000, 5]",480000,400000,DIFFERENT
+P04_hourly_charge,hourly_charge,"[800000, 10]",800000,800000,same
+P05_validate_hourly,validate_hourly,"[22, 3]",True,False,DIFFERENT
+P05_validate_hourly,validate_hourly,"[22, 2]",True,True,same
+P05_validate_hourly,validate_hourly,"[21, 3]",True,True,same
+P06_validate_nights,validate_nightly,"[""2026-12-01"", ""2026-12-30""]",False,True,DIFFERENT
+P06_validate_nights,validate_nightly,"[""2026-12-01"", ""2026-12-31""]",False,True,DIFFERENT
+P06_validate_nights,validate_nightly,"[""2026-12-01"", ""2027-01-01""]",False,False,same
+P07_select_best_discount,select_best_discount,"[100000, 100000]","('VOUCHER', 100000)","('VIP', 100000)",DIFFERENT
+P07_select_best_discount,select_best_discount,"[100000, 100001]","('VOUCHER', 100001)","('VOUCHER', 100001)",same
+P07_select_best_discount,select_best_discount,"[100001, 100000]","('VIP', 100001)","('VIP', 100001)",same
+P08_voucher_cap,voucher_discount,"[3000000, ""PERCENT"", 10, 200000]",300000,200000,DIFFERENT
+P08_voucher_cap,voucher_discount,"[1000000, ""PERCENT"", 10, 200000]",100000,100000,same
+P08_voucher_cap,voucher_discount,"[1000000, ""FIXED"", 300000, null]",300000,300000,same
+P09_interval_conflict,overlaps,"[12, 14, 14, 16]",True,False,DIFFERENT
+P09_interval_conflict,overlaps,"[12, 15, 14, 16]",True,True,same
+P09_interval_conflict,overlaps,"[10, 12, 8, 10]",True,False,DIFFERENT
+P10_room_availability,is_available,"[2, [[10, 12], [12, 14]], 11, 13]",False,True,DIFFERENT
+P10_room_availability,is_available,"[1, [[10, 12]], 11, 13]",False,False,same
+P10_room_availability,is_available,"[2, [[10, 14], [11, 13]], 12, 13]",False,False,same
+P11_guest_age,guest_category,"[""2014-12-01"", ""2026-11-21""]",'ADULT','CHILD',DIFFERENT
+P11_guest_age,guest_category,"[""2020-11-22"", ""2026-11-21""]",'CHILD','INFANT',DIFFERENT
+P11_guest_age,guest_category,"[""2014-11-21"", ""2026-11-21""]",'ADULT','ADULT',same
+P12_extra_person_surcharge,extra_person_surcharge,"[2, [3], 2]",200000,0,DIFFERENT
+P12_extra_person_surcharge,extra_person_surcharge,"[2, [6], 1]",100000,100000,same
+P12_extra_person_surcharge,extra_person_surcharge,"[1, [12, 4], 1]",100000,0,DIFFERENT
+P13_settle_amount_due,settle,"[4147000, 900000]","('CHARGE', 3247000)","('CHARGE', 3247000)",same
+P13_settle_amount_due,settle,"[231000, 231000]","('NONE', 0)","('NONE', 0)",same
+P13_settle_amount_due,settle,"[0, 300000]","('NONE', 0)","('REFUND', 300000)",DIFFERENT
+P14_room_transition,can_transition,"[""RESERVED"", ""OUT_OF_SERVICE""]",True,False,DIFFERENT
+P14_room_transition,can_transition,"[""CLEANING"", ""OUT_OF_SERVICE""]",True,True,same
+P14_room_transition,can_transition,"[""RESERVED"", ""AVAILABLE""]",True,True,same
+P15_password_length,valid_password,"["" abcdefg""]",False,True,DIFFERENT
+P15_password_length,valid_password,"[""abcdefgh""]",True,True,same
+P15_password_length,valid_password,"[""éééé""]",True,False,DIFFERENT

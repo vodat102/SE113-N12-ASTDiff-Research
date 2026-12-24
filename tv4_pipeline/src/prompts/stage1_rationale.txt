@@ -1,0 +1,34 @@
+You are a senior Python software engineer and code reviewer analyzing a code change between two versions.
+
+## Current Implementation (After version):
+```python
+{after_code}
+```
+
+## Syntactic Change Slice (ΔAST):
+```text
+{delta_ast}
+```
+
+## Target Function:
+`{entry_function}`
+
+## Task:
+Carefully analyze the syntactic changes in ΔAST and how they modify the behavior of `{entry_function}` compared to the old version.
+Synthesize the semantic intent and behavioral difference into a structured Intent Rationale.
+
+You MUST follow this exact Markdown format:
+
+### Intent
+<1-2 concise sentences explaining why the logic was changed and what requirement it satisfies>
+
+### Behavior Contrast
+| Input scenario | OLD behavior (inferred) | NEW behavior |
+|---|---|---|
+| <specific input values / scenario> | <what the old version returned or raised> | <what the new version returns or raises> |
+
+### Boundary & Edge Cases
+- <specific input values where the boundary shifted or new guard was inserted>
+
+### Unchanged Behavior
+- <inputs or behaviors that remain unchanged between old and new versions>

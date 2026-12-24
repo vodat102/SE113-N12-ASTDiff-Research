@@ -1,0 +1,39 @@
+{
+  "changed_functions": [
+    "overlaps"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "overlaps": {
+      "params": [
+        "a_start",
+        "a_end",
+        "b_start",
+        "b_end"
+      ],
+      "via": []
+    }
+  },
+  "callers": {
+    "overlaps": [
+      "count_conflicts"
+    ]
+  },
+  "edits": [
+    {
+      "op": "MODIFIED",
+      "kind": "Return",
+      "path": "def overlaps(a_start, a_end, b_start, b_end)",
+      "before_lines": "L2",
+      "after_lines": "L2",
+      "details": [
+        "operator `<=` → `<` in `a_start < b_end`",
+        "operator `<=` → `<` in `b_start < a_end`"
+      ],
+      "elif_": false,
+      "function": "overlaps",
+      "before_src": "return a_start <= b_end and b_start <= a_end",
+      "after_src": "return a_start < b_end and b_start < a_end"
+    }
+  ]
+}

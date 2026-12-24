@@ -1,0 +1,47 @@
+{
+  "astdiff": {
+    "total_pairs_evaluated": 15,
+    "valid_regression_count": 12,
+    "semantic_drift_count": 0,
+    "invalid_on_after_count": 3,
+    "syntax_error_count": 0,
+    "collect_error_count": 0,
+    "regression_catch_rate_percent": 80.0,
+    "semantic_drift_rate_percent": 0.0,
+    "total_tests_generated": 69,
+    "total_discriminating_tests": 17,
+    "avg_discriminating_tests_per_pair": 1.13,
+    "total_test_smells": 1,
+    "avg_smells_per_test": 0.01
+  },
+  "astdiff_v2": {
+    "total_pairs_evaluated": 15,
+    "valid_regression_count": 13,
+    "semantic_drift_count": 0,
+    "invalid_on_after_count": 2,
+    "syntax_error_count": 0,
+    "collect_error_count": 0,
+    "regression_catch_rate_percent": 86.67,
+    "semantic_drift_rate_percent": 0.0,
+    "total_tests_generated": 32,
+    "total_discriminating_tests": 13,
+    "avg_discriminating_tests_per_pair": 0.87,
+    "total_test_smells": 0,
+    "avg_smells_per_test": 0.0
+  },
+  "baseline": {
+    "total_pairs_evaluated": 15,
+    "valid_regression_count": 9,
+    "semantic_drift_count": 0,
+    "invalid_on_after_count": 6,
+    "syntax_error_count": 0,
+    "collect_error_count": 0,
+    "regression_catch_rate_percent": 60.0,
+    "semantic_drift_rate_percent": 0.0,
+    "total_tests_generated": 167,
+    "total_discriminating_tests": 23,
+    "avg_discriminating_tests_per_pair": 1.53,
+    "total_test_smells": 107,
+    "avg_smells_per_test": 0.64
+  }
+}

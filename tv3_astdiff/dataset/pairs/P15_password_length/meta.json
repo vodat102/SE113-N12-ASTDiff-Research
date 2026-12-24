@@ -1,0 +1,19 @@
+{
+  "id": "P15_password_length",
+  "br": "BR-70",
+  "change_category": "CALL_CHANGE (NFC, no strip)",
+  "entry": "valid_password",
+  "description": "Length counts NFC code points and no longer strips surrounding spaces.",
+  "has_cosmetic_noise": false,
+  "probes": [
+    [
+      " abcdefg"
+    ],
+    [
+      "abcdefgh"
+    ],
+    [
+      "éééé"
+    ]
+  ]
+}

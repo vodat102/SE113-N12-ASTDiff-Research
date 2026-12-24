@@ -1,0 +1,6 @@
+### ΔAST P05_validate_hourly
+# scope: 1/1 function(s) affected, 1 edit(s)
+[INSERTED If-Branch] after:L6-L7 | in def validate_hourly(start_hour, hours)
+    + if start_hour + hours > 24:
+    +     return False
+[INPUT SLICE] validate_hourly: start_hour, hours

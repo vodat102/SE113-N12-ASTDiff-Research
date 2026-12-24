@@ -1,0 +1,36 @@
+{
+  "changed_functions": [
+    "extra_person_surcharge"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "extra_person_surcharge": {
+      "params": [
+        "child_ages"
+      ],
+      "via": [
+        "age",
+        "children"
+      ]
+    }
+  },
+  "callers": {
+    "extra_person_surcharge": []
+  },
+  "edits": [
+    {
+      "op": "INSERTED",
+      "kind": "Elif-Branch",
+      "path": "def extra_person_surcharge(adults, child_ages, nights) > for age in child_ages > else of `if age >= 12`",
+      "before_lines": "",
+      "after_lines": "L7-L8",
+      "details": [
+        "wraps unchanged statement(s): `children += 1`"
+      ],
+      "elif_": true,
+      "function": "extra_person_surcharge",
+      "before_src": null,
+      "after_src": "if age >= 6:\n    children += 1"
+    }
+  ]
+}

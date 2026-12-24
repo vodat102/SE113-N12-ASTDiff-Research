@@ -1,0 +1,7 @@
+### ΔAST P07_select_best_discount
+# scope: 1/1 function(s) affected, 1 edit(s)
+[MODIFIED If-Condition] after:L2 | in def select_best_discount(vip_discount, voucher_discount)
+    - if voucher_discount >= vip_discount
+    + if voucher_discount > vip_discount
+    • operator `>=` → `>` in `voucher_discount > vip_discount`
+[INPUT SLICE] select_best_discount: vip_discount, voucher_discount

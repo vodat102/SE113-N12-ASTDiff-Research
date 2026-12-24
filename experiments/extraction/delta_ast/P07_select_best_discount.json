@@ -1,0 +1,34 @@
+{
+  "changed_functions": [
+    "select_best_discount"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "select_best_discount": {
+      "params": [
+        "vip_discount",
+        "voucher_discount"
+      ],
+      "via": []
+    }
+  },
+  "callers": {
+    "select_best_discount": []
+  },
+  "edits": [
+    {
+      "op": "MODIFIED",
+      "kind": "If-Condition",
+      "path": "def select_best_discount(vip_discount, voucher_discount)",
+      "before_lines": "L2",
+      "after_lines": "L2",
+      "details": [
+        "operator `>=` → `>` in `voucher_discount > vip_discount`"
+      ],
+      "elif_": false,
+      "function": "select_best_discount",
+      "before_src": "if voucher_discount >= vip_discount:\n    return ('VOUCHER', voucher_discount)",
+      "after_src": "if voucher_discount > vip_discount:\n    return ('VOUCHER', voucher_discount)"
+    }
+  ]
+}

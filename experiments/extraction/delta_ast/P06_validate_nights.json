@@ -1,0 +1,36 @@
+{
+  "changed_functions": [
+    "validate_nightly"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "validate_nightly": {
+      "params": [
+        "check_in",
+        "check_out"
+      ],
+      "via": [
+        "nights"
+      ]
+    }
+  },
+  "callers": {
+    "validate_nightly": []
+  },
+  "edits": [
+    {
+      "op": "MODIFIED",
+      "kind": "If-Condition",
+      "path": "def validate_nightly(check_in, check_out)",
+      "before_lines": "L10",
+      "after_lines": "L11",
+      "details": [
+        "constant 28 → 30 in `nights > 30`"
+      ],
+      "elif_": false,
+      "function": "validate_nightly",
+      "before_src": "if nights < 1 or nights > 28:\n    return False",
+      "after_src": "if nights < 1 or nights > 30:\n    return False"
+    }
+  ]
+}

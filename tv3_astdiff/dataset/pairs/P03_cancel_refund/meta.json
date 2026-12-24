@@ -1,0 +1,22 @@
+{
+  "id": "P03_cancel_refund",
+  "br": "BR-21",
+  "change_category": "CONST (business constant)",
+  "entry": "calc_refund",
+  "description": "Refund for 12 <= H < 24 changes from 30% to 50% of depositPaid.",
+  "has_cosmetic_noise": false,
+  "probes": [
+    [
+      300001,
+      12
+    ],
+    [
+      300000,
+      23.99
+    ],
+    [
+      300000,
+      24
+    ]
+  ]
+}

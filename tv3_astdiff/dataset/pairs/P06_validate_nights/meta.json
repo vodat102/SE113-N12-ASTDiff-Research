@@ -1,0 +1,22 @@
+{
+  "id": "P06_validate_nights",
+  "br": "BR-03",
+  "change_category": "CONST (boundary in condition)",
+  "entry": "validate_nightly",
+  "description": "Maximum stay is raised from 28 to 30 nights.",
+  "has_cosmetic_noise": true,
+  "probes": [
+    [
+      "2026-12-01",
+      "2026-12-30"
+    ],
+    [
+      "2026-12-01",
+      "2026-12-31"
+    ],
+    [
+      "2026-12-01",
+      "2027-01-01"
+    ]
+  ]
+}

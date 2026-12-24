@@ -1,0 +1,51 @@
+{
+  "id": "P10_room_availability",
+  "br": "BR-61 / BRG-05",
+  "change_category": "LOOP_RESTRUCTURE (per-night demand)",
+  "entry": "is_available",
+  "description": "Availability checks demand per night instead of counting all overlapping bookings.",
+  "has_cosmetic_noise": true,
+  "probes": [
+    [
+      2,
+      [
+        [
+          10,
+          12
+        ],
+        [
+          12,
+          14
+        ]
+      ],
+      11,
+      13
+    ],
+    [
+      1,
+      [
+        [
+          10,
+          12
+        ]
+      ],
+      11,
+      13
+    ],
+    [
+      2,
+      [
+        [
+          10,
+          14
+        ],
+        [
+          11,
+          13
+        ]
+      ],
+      12,
+      13
+    ]
+  ]
+}

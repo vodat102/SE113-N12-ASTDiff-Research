@@ -1,0 +1,240 @@
+{
+  "runs": 3,
+  "pairs": 15,
+  "methods": {
+    "baseline": {
+      "outcomes_per_run": {
+        "DETECT": [
+          9,
+          8,
+          12
+        ],
+        "NEUTRAL": [
+          0,
+          1,
+          1
+        ],
+        "BROKEN": [
+          6,
+          6,
+          1
+        ],
+        "OTHER": [
+          0,
+          0,
+          1
+        ]
+      },
+      "test_functions": [
+        104,
+        109,
+        94
+      ],
+      "smell_instances": [
+        107,
+        122,
+        107
+      ],
+      "smelly": [
+        83,
+        91,
+        71
+      ],
+      "by_type": {
+        "AssertionRoulette": [
+          33,
+          38,
+          42
+        ],
+        "MagicNumberTest": [
+          73,
+          82,
+          64
+        ],
+        "EagerTest": [
+          0,
+          0,
+          0
+        ],
+        "ConditionalTestLogic": [
+          1,
+          2,
+          1
+        ]
+      },
+      "unparsable": [
+        [],
+        [],
+        [
+          "P12_extra_person_surcharge/test_P12_extra_person_surcharge.py"
+        ]
+      ]
+    },
+    "delta_ast": {
+      "outcomes_per_run": {
+        "DETECT": [
+          12,
+          13,
+          12
+        ],
+        "NEUTRAL": [
+          0,
+          0,
+          1
+        ],
+        "BROKEN": [
+          3,
+          2,
+          2
+        ],
+        "OTHER": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mcnemar": [
+        {
+          "b": 4,
+          "c": 1,
+          "p": 0.375
+        },
+        {
+          "b": 6,
+          "c": 1,
+          "p": 0.125
+        },
+        {
+          "b": 3,
+          "c": 3,
+          "p": 1.0
+        }
+      ],
+      "test_functions": [
+        45,
+        46,
+        46
+      ],
+      "smell_instances": [
+        1,
+        4,
+        3
+      ],
+      "smelly": [
+        1,
+        4,
+        3
+      ],
+      "by_type": {
+        "AssertionRoulette": [
+          0,
+          0,
+          0
+        ],
+        "MagicNumberTest": [
+          0,
+          4,
+          3
+        ],
+        "EagerTest": [
+          0,
+          0,
+          0
+        ],
+        "ConditionalTestLogic": [
+          1,
+          0,
+          0
+        ]
+      },
+      "unparsable": [
+        [],
+        [],
+        []
+      ]
+    },
+    "delta_ast_v2": {
+      "outcomes_per_run": {
+        "DETECT": [
+          13,
+          11,
+          13
+        ],
+        "NEUTRAL": [
+          0,
+          1,
+          1
+        ],
+        "BROKEN": [
+          2,
+          3,
+          1
+        ],
+        "OTHER": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mcnemar": [
+        {
+          "b": 5,
+          "c": 1,
+          "p": 0.2188
+        },
+        {
+          "b": 5,
+          "c": 2,
+          "p": 0.4531
+        },
+        {
+          "b": 3,
+          "c": 2,
+          "p": 1.0
+        }
+      ],
+      "test_functions": [
+        32,
+        30,
+        30
+      ],
+      "smell_instances": [
+        0,
+        0,
+        0
+      ],
+      "smelly": [
+        0,
+        0,
+        0
+      ],
+      "by_type": {
+        "AssertionRoulette": [
+          0,
+          0,
+          0
+        ],
+        "MagicNumberTest": [
+          0,
+          0,
+          0
+        ],
+        "EagerTest": [
+          0,
+          0,
+          0
+        ],
+        "ConditionalTestLogic": [
+          0,
+          0,
+          0
+        ]
+      },
+      "unparsable": [
+        [],
+        [],
+        []
+      ]
+    }
+  }
+}

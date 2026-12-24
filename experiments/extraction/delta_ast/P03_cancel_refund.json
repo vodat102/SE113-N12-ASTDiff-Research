@@ -1,0 +1,35 @@
+{
+  "changed_functions": [
+    "refund_percent"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "refund_percent": {
+      "params": [
+        "hours_left"
+      ],
+      "via": []
+    }
+  },
+  "callers": {
+    "refund_percent": [
+      "calc_refund"
+    ]
+  },
+  "edits": [
+    {
+      "op": "MODIFIED",
+      "kind": "Return",
+      "path": "def refund_percent(hours_left) > if hours_left >= 12",
+      "before_lines": "L13",
+      "after_lines": "L13",
+      "details": [
+        "constant 30 → 50 in `return 50`"
+      ],
+      "elif_": false,
+      "function": "refund_percent",
+      "before_src": "return 30",
+      "after_src": "return 50"
+    }
+  ]
+}

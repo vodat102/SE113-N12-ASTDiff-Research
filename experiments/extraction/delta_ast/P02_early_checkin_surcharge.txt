@@ -1,0 +1,10 @@
+### ΔAST P02_early_checkin_surcharge
+# scope: 1/2 function(s) affected, 1 edit(s)
+[INSERTED Elif-Branch] after:L8-L11 | in def early_checkin_rate(hour, minute=0) > else of `if t >= 14 * 60` > else of `elif t >= 12 * 60`
+    + elif t >= 6 * 60:
+    +     return 50
+    + else:
+    +     return 100
+    • wraps unchanged statement(s): `return 50`
+[INPUT SLICE] early_checkin_rate: hour, minute (via t)
+[CALLERS] early_checkin_rate ← early_checkin_fee

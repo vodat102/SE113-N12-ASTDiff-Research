@@ -1,0 +1,34 @@
+{
+  "changed_functions": [
+    "settle"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "settle": {
+      "params": [
+        "total",
+        "deposit_paid"
+      ],
+      "via": [
+        "amount_due"
+      ]
+    }
+  },
+  "callers": {
+    "settle": []
+  },
+  "edits": [
+    {
+      "op": "INSERTED",
+      "kind": "Elif-Branch",
+      "path": "def settle(total, deposit_paid) > else of `if amount_due > 0`",
+      "before_lines": "",
+      "after_lines": "L5-L6",
+      "details": [],
+      "elif_": true,
+      "function": "settle",
+      "before_src": null,
+      "after_src": "if amount_due < 0:\n    return ('REFUND', -amount_due)"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+### ΔAST P06_validate_nights
+# scope: 1/2 function(s) affected, 1 edit(s)
+[MODIFIED If-Condition] after:L11 | in def validate_nightly(check_in, check_out)
+    - if nights < 1 or nights > 28
+    + if nights < 1 or nights > 30
+    • constant 28 → 30 in `nights > 30`
+[INPUT SLICE] validate_nightly: check_in, check_out (via nights)

@@ -1,0 +1,29 @@
+You are an expert QA engineer writing regression tests with `pytest`.
+You are given the Intent Rationale (v2) of a recent code modification and the signature/docstring of the function under test.
+
+## Intent Rationale:
+{rationale}
+
+## Function Signature & Docstring (After version):
+```python
+{function_signature}
+```
+
+## Target Function:
+`{entry_function}`
+
+## Strict Anti-Drift and Anti-Smell Rules:
+1. Import statement at the top of the test file MUST be:
+   `from target import {entry_function}`
+2. Mandatory Discriminating Test (Pass@After & Fail@Before):
+   - You MUST write at least one test targeting the EXACT boundary value or scenario specified in the Behavior Contrast table where OLD and NEW differ.
+   - This test MUST PASS on the NEW implementation and MUST FAIL on the OLD implementation.
+3. Unchanged Behavior Protection:
+   - Write 1 test verifying the "Unchanged Behavior".
+4. Zero Test Smells (Strict Enforcement):
+   - NO Assertion Roulette: Each test tests exactly one scenario. Each assert statement MUST have an explanatory string failure message.
+   - NO Magic Number in assert: DO NOT write numeric literals directly inside `assert` conditions. Assign the expected value to an uppercase or lowercase named variable first (e.g. `expected_fee = 0` or `EXPECTED = 500000`), then assert `assert actual == expected_fee, "descriptive message"`.
+   - NO Eager Test: Only invoke `{entry_function}` in the test body.
+   - NO Conditional Test Logic: NO `if`, `for`, `while`, or list comprehensions inside test functions.
+   - NO `print()` calls, no empty/placeholder tests.
+5. Return ONLY a single valid Python code block enclosed in ```python ... ``` without any extraneous text.

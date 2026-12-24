@@ -1,0 +1,32 @@
+{
+  "id": "P12_extra_person_surcharge",
+  "br": "BR-30 / BR-31",
+  "change_category": "ELSE_TO_ELIF (infants free)",
+  "entry": "extra_person_surcharge",
+  "description": "Children under 6 are no longer charged (else becomes elif age >= 6).",
+  "has_cosmetic_noise": true,
+  "probes": [
+    [
+      2,
+      [
+        3
+      ],
+      2
+    ],
+    [
+      2,
+      [
+        6
+      ],
+      1
+    ],
+    [
+      1,
+      [
+        12,
+        4
+      ],
+      1
+    ]
+  ]
+}

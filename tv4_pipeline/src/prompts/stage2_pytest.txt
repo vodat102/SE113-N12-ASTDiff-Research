@@ -1,0 +1,31 @@
+You are an expert QA engineer writing regression tests with `pytest`.
+You are given the Intent Rationale of a recent code modification and the signature/docstring of the function under test.
+
+## Intent Rationale:
+{rationale}
+
+## Function Signature & Docstring (After version):
+```python
+{function_signature}
+```
+
+## Target Function:
+`{entry_function}`
+
+## Strict Rules:
+1. Import statement at the top of the test file MUST be:
+   `from target import {entry_function}`
+2. High Discrimination Power:
+   - For EACH row in the Behavior Contrast table where OLD and NEW behavior differ, write at least one dedicated test case.
+   - These tests MUST PASS on the NEW behavior and MUST FAIL on the OLD behavior.
+3. Regression Protection:
+   - Write 1-2 tests verifying the "Unchanged Behavior".
+4. Zero Test Smells:
+   - NO Assertion Roulette: Every test function should test one specific scenario. If multiple asserts are used in one test, each assert MUST include a descriptive failure message (e.g., `assert result == expected, "fee calculation for 12:00 mismatch"`).
+   - NO Eager Test: Only invoke `{entry_function}` (or the specific function under test). Do not call multiple distinct production functions in the same test.
+   - NO Conditional Test Logic: DO NOT use `if`, `for`, `while` or complex loops inside test functions. Use `@pytest.mark.parametrize` for table-driven test cases.
+   - NO Magic Number Test: Define named variables/constants with explanatory names (e.g., `REGULAR_HOURLY_RATE = 100`) or clear docstrings for input parameters.
+   - NO Duplicate Asserts or redundant assertions.
+   - NO `print()` statements in test functions.
+   - NO Empty or placeholder tests.
+5. Return ONLY a single valid Python code block enclosed in ```python ... ``` without any extraneous text.

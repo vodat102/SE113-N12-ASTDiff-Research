@@ -1,0 +1,36 @@
+{
+  "changed_functions": [
+    "voucher_discount"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "voucher_discount": {
+      "params": [
+        "room_charge",
+        "kind",
+        "value",
+        "max_discount"
+      ],
+      "via": [
+        "d"
+      ]
+    }
+  },
+  "callers": {
+    "voucher_discount": []
+  },
+  "edits": [
+    {
+      "op": "INSERTED",
+      "kind": "If-Branch",
+      "path": "def voucher_discount(room_charge, kind, value, max_discount=None) > if kind == 'PERCENT'",
+      "before_lines": "",
+      "after_lines": "L12-L13",
+      "details": [],
+      "elif_": false,
+      "function": "voucher_discount",
+      "before_src": null,
+      "after_src": "if max_discount is not None:\n    d = min(d, max_discount)"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "P04_hourly_charge",
+  "br": "BR-04",
+  "change_category": "ARITH (formula change)",
+  "entry": "hourly_charge",
+  "description": "Hourly ratio grows +10%/hour after hour 3 (was +15% capped at 100).",
+  "has_cosmetic_noise": true,
+  "probes": [
+    [
+      800000,
+      4
+    ],
+    [
+      800000,
+      5
+    ],
+    [
+      800000,
+      10
+    ]
+  ]
+}

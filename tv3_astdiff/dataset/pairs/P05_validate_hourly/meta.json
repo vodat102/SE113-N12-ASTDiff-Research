@@ -1,0 +1,22 @@
+{
+  "id": "P05_validate_hourly",
+  "br": "BR-04 / BRG-02",
+  "change_category": "GUARD_INSERT (new validation)",
+  "entry": "validate_hourly",
+  "description": "Hourly booking may not end after 24:00 (no crossing midnight).",
+  "has_cosmetic_noise": false,
+  "probes": [
+    [
+      22,
+      3
+    ],
+    [
+      22,
+      2
+    ],
+    [
+      21,
+      3
+    ]
+  ]
+}

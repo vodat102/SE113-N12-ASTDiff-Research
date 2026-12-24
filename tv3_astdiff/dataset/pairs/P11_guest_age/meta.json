@@ -1,0 +1,22 @@
+{
+  "id": "P11_guest_age",
+  "br": "BR-31",
+  "change_category": "BRANCH_INSERT (birthday adjustment)",
+  "entry": "guest_category",
+  "description": "Age is computed in completed years at check-in (birthday not reached yet => -1).",
+  "has_cosmetic_noise": false,
+  "probes": [
+    [
+      "2014-12-01",
+      "2026-11-21"
+    ],
+    [
+      "2020-11-22",
+      "2026-11-21"
+    ],
+    [
+      "2014-11-21",
+      "2026-11-21"
+    ]
+  ]
+}

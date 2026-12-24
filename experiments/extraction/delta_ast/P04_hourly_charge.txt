@@ -1,0 +1,8 @@
+### ΔAST P04_hourly_charge
+# scope: 1/3 function(s) affected, 1 edit(s)
+[MODIFIED Return] after:L13 | in def hourly_ratio(hours)
+    - return min(100, 30 + 15 * (hours - 3))
+    + return 30 + 10 * (hours - 3)
+    • `min(100, 30 + 15 * (hours - 3))` → `30 + 10 * (hours - 3)`
+[INPUT SLICE] hourly_ratio: hours
+[CALLERS] hourly_ratio ← hourly_charge

@@ -1,0 +1,6 @@
+### ΔAST P13_settle_amount_due
+# scope: 1/1 function(s) affected, 1 edit(s)
+[INSERTED Elif-Branch] after:L5-L6 | in def settle(total, deposit_paid) > else of `if amount_due > 0`
+    + elif amount_due < 0:
+    +     return ('REFUND', -amount_due)
+[INPUT SLICE] settle: total, deposit_paid (via amount_due)

@@ -1,0 +1,87 @@
+{
+  "changed_functions": [
+    "is_available"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "is_available": {
+      "params": [
+        "bookings",
+        "req_start",
+        "req_end",
+        "supply"
+      ],
+      "via": [
+        "demand",
+        "e",
+        "night",
+        "s"
+      ]
+    }
+  },
+  "callers": {
+    "is_available": []
+  },
+  "edits": [
+    {
+      "op": "DELETED",
+      "kind": "Assign",
+      "path": "def is_available(supply, bookings, req_start, req_end)",
+      "before_lines": "L2",
+      "after_lines": "",
+      "details": [],
+      "elif_": false,
+      "function": "is_available",
+      "before_src": "overlapping = 0",
+      "after_src": null
+    },
+    {
+      "op": "DELETED",
+      "kind": "Loop",
+      "path": "def is_available(supply, bookings, req_start, req_end)",
+      "before_lines": "L3-L5",
+      "after_lines": "",
+      "details": [],
+      "elif_": false,
+      "function": "is_available",
+      "before_src": "for s, e in bookings:\n    if s < req_end and req_start < e:\n        overlapping += 1",
+      "after_src": null
+    },
+    {
+      "op": "DELETED",
+      "kind": "Return",
+      "path": "def is_available(supply, bookings, req_start, req_end)",
+      "before_lines": "L6",
+      "after_lines": "",
+      "details": [],
+      "elif_": false,
+      "function": "is_available",
+      "before_src": "return overlapping + 1 <= supply",
+      "after_src": null
+    },
+    {
+      "op": "INSERTED",
+      "kind": "Loop",
+      "path": "def is_available(supply, bookings, req_start, req_end)",
+      "before_lines": "",
+      "after_lines": "L3-L9",
+      "details": [],
+      "elif_": false,
+      "function": "is_available",
+      "before_src": null,
+      "after_src": "for night in range(req_start, req_end):\n    demand = 0\n    for s, e in bookings:\n        if s <= night < e:\n            demand += 1\n    if demand + 1 > supply:\n        return False"
+    },
+    {
+      "op": "INSERTED",
+      "kind": "Return",
+      "path": "def is_available(supply, bookings, req_start, req_end)",
+      "before_lines": "",
+      "after_lines": "L10",
+      "details": [],
+      "elif_": false,
+      "function": "is_available",
+      "before_src": null,
+      "after_src": "return True"
+    }
+  ]
+}

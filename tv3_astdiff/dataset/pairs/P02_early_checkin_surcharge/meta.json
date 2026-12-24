@@ -1,0 +1,25 @@
+{
+  "id": "P02_early_checkin_surcharge",
+  "br": "BR-10",
+  "change_category": "BRANCH_INSERT (new elif tier)",
+  "entry": "early_checkin_fee",
+  "description": "A new 100% tier is added for check-in before 06:00.",
+  "has_cosmetic_noise": true,
+  "probes": [
+    [
+      1000000,
+      5,
+      59
+    ],
+    [
+      1000000,
+      6,
+      0
+    ],
+    [
+      1000000,
+      13,
+      59
+    ]
+  ]
+}

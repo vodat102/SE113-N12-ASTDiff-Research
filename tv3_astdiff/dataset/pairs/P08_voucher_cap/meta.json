@@ -1,0 +1,28 @@
+{
+  "id": "P08_voucher_cap",
+  "br": "BR-40 / BR-43",
+  "change_category": "STMT_INSERT (cap via maxDiscount)",
+  "entry": "voucher_discount",
+  "description": "PERCENT voucher is now capped by maxDiscount when present.",
+  "has_cosmetic_noise": true,
+  "probes": [
+    [
+      3000000,
+      "PERCENT",
+      10,
+      200000
+    ],
+    [
+      1000000,
+      "PERCENT",
+      10,
+      200000
+    ],
+    [
+      1000000,
+      "FIXED",
+      300000,
+      null
+    ]
+  ]
+}

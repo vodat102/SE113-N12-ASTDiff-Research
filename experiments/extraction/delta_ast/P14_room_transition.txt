@@ -1,0 +1,9 @@
+### ΔAST P14_room_transition
+# scope: 1/2 function(s) affected, 1 edit(s)
+[MODIFIED Assign] after:L2-L8 | in <module>
+    - ALLOWED = {'AVAILABLE': {'RESERVED', 'OCCUPIED', 'OUT_OF_SERVICE'}, 'RESERVED': {'AVAILABLE', 'OCCUPIED', '...
+    + ALLOWED = {'AVAILABLE': {'RESERVED', 'OCCUPIED', 'OUT_OF_SERVICE'}, 'RESERVED': {'AVAILABLE', 'OCCUPIED'}, ...
+    • elts: removed `'OUT_OF_SERVICE'` in `{'AVAILABLE', 'OCCUPIED'}`
+[CHANGED GLOBALS] ALLOWED
+[INPUT SLICE] can_transition: src, dst (via global ALLOWED)
+[CALLERS] can_transition ← transition

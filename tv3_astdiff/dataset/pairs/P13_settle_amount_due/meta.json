@@ -1,0 +1,22 @@
+{
+  "id": "P13_settle_amount_due",
+  "br": "BR-84",
+  "change_category": "BRANCH_INSERT (refund branch)",
+  "entry": "settle",
+  "description": "Negative amountDue now triggers a refund instead of no gateway call.",
+  "has_cosmetic_noise": false,
+  "probes": [
+    [
+      4147000,
+      900000
+    ],
+    [
+      231000,
+      231000
+    ],
+    [
+      0,
+      300000
+    ]
+  ]
+}

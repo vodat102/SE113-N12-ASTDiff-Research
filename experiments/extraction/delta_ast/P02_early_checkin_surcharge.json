@@ -1,0 +1,38 @@
+{
+  "changed_functions": [
+    "early_checkin_rate"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "early_checkin_rate": {
+      "params": [
+        "hour",
+        "minute"
+      ],
+      "via": [
+        "t"
+      ]
+    }
+  },
+  "callers": {
+    "early_checkin_rate": [
+      "early_checkin_fee"
+    ]
+  },
+  "edits": [
+    {
+      "op": "INSERTED",
+      "kind": "Elif-Branch",
+      "path": "def early_checkin_rate(hour, minute=0) > else of `if t >= 14 * 60` > else of `elif t >= 12 * 60`",
+      "before_lines": "",
+      "after_lines": "L8-L11",
+      "details": [
+        "wraps unchanged statement(s): `return 50`"
+      ],
+      "elif_": true,
+      "function": "early_checkin_rate",
+      "before_src": null,
+      "after_src": "if t >= 6 * 60:\n    return 50\nelse:\n    return 100"
+    }
+  ]
+}

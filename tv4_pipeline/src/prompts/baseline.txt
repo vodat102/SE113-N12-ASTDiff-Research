@@ -1,0 +1,18 @@
+You are an expert Python QA engineer.
+Your task is to write comprehensive regression unit tests using `pytest` for the following Python implementation.
+
+## Implementation Under Test (After version):
+```python
+{after_code}
+```
+
+## Target Function:
+`{entry_function}`
+
+## Testing Requirements:
+1. Import target function strictly at the top of the test file using:
+   `from target import {entry_function}`
+   (Also import any other functions or types defined in the module that are needed, e.g. from target import ...)
+2. Write unit test functions starting with `test_`.
+3. Cover typical inputs, boundary cases, and edge cases.
+4. Output ONLY valid Python code inside a single ```python ... ``` block. Do not include markdown commentary outside the code block.

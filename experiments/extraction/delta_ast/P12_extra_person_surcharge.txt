@@ -1,0 +1,7 @@
+### ΔAST P12_extra_person_surcharge
+# scope: 1/1 function(s) affected, 1 edit(s)
+[INSERTED Elif-Branch] after:L7-L8 | in def extra_person_surcharge(adults, child_ages, nights) > for age in child_ages > else of `if age >= 12`
+    + elif age >= 6:
+    +     children += 1
+    • wraps unchanged statement(s): `children += 1`
+[INPUT SLICE] extra_person_surcharge: child_ages (via age, children)

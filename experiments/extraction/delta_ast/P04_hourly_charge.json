@@ -1,0 +1,35 @@
+{
+  "changed_functions": [
+    "hourly_ratio"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "hourly_ratio": {
+      "params": [
+        "hours"
+      ],
+      "via": []
+    }
+  },
+  "callers": {
+    "hourly_ratio": [
+      "hourly_charge"
+    ]
+  },
+  "edits": [
+    {
+      "op": "MODIFIED",
+      "kind": "Return",
+      "path": "def hourly_ratio(hours)",
+      "before_lines": "L12",
+      "after_lines": "L13",
+      "details": [
+        "`min(100, 30 + 15 * (hours - 3))` → `30 + 10 * (hours - 3)`"
+      ],
+      "elif_": false,
+      "function": "hourly_ratio",
+      "before_src": "return min(100, 30 + 15 * (hours - 3))",
+      "after_src": "return 30 + 10 * (hours - 3)"
+    }
+  ]
+}

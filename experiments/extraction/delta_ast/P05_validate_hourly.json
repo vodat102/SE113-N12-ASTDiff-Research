@@ -1,0 +1,32 @@
+{
+  "changed_functions": [
+    "validate_hourly"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "validate_hourly": {
+      "params": [
+        "start_hour",
+        "hours"
+      ],
+      "via": []
+    }
+  },
+  "callers": {
+    "validate_hourly": []
+  },
+  "edits": [
+    {
+      "op": "INSERTED",
+      "kind": "If-Branch",
+      "path": "def validate_hourly(start_hour, hours)",
+      "before_lines": "",
+      "after_lines": "L6-L7",
+      "details": [],
+      "elif_": false,
+      "function": "validate_hourly",
+      "before_src": null,
+      "after_src": "if start_hour + hours > 24:\n    return False"
+    }
+  ]
+}

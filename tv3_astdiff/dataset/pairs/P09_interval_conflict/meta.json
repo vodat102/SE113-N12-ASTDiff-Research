@@ -1,0 +1,28 @@
+{
+  "id": "P09_interval_conflict",
+  "br": "BR-60",
+  "change_category": "ROR x2 (closed -> half-open interval)",
+  "entry": "overlaps",
+  "description": "Adjacent bookings (end == start) no longer conflict.",
+  "has_cosmetic_noise": false,
+  "probes": [
+    [
+      12,
+      14,
+      14,
+      16
+    ],
+    [
+      12,
+      15,
+      14,
+      16
+    ],
+    [
+      10,
+      12,
+      8,
+      10
+    ]
+  ]
+}

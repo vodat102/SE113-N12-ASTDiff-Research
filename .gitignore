@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.venv/
+*.egg-info/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+_tmp_*/
+_repro_*/
+TV4_raw_responses_and_logs.zip

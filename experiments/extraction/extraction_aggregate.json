@@ -1,0 +1,21 @@
+{
+  "pairs": 15,
+  "total_edits": 22,
+  "mean_edits_per_pair": 1.47,
+  "single_edit_pairs": 12,
+  "mean_tok_full_after": 81.1,
+  "mean_tok_line_diff": 90.3,
+  "mean_tok_delta_ast": 111.4,
+  "delta_ast_vs_full_after_pct": 137.4,
+  "delta_ast_vs_line_diff_pct": 123.4,
+  "noisy_pairs": 7,
+  "line_diff_changed_lines": 58,
+  "line_diff_noise_lines": 11,
+  "line_diff_noise_pct": 19.0,
+  "noisy_pairs_line_diff_changed_lines": 38,
+  "noisy_pairs_noise_lines": 11,
+  "delta_ast_spurious_edits_on_noise": 0,
+  "total_functions": 27,
+  "affected_functions": 15,
+  "max_extraction_ms": 1.85
+}

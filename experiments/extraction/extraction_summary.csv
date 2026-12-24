@@ -1,0 +1,16 @@
+pair,br,change_category,cosmetic_noise,after_loc,n_functions,affected_functions,edits,inserted,deleted,modified,line_diff_changed_lines,semantic_changed_lines,noise_lines,tok_full_after,tok_line_diff,tok_delta_ast,extraction_ms
+P01_late_checkout_fee,BR-11,ROR (relational operator),False,11,2,1,1,0,0,1,2,2,0,73,70,95,1.72
+P02_early_checkin_surcharge,BR-10,BRANCH_INSERT (new elif tier),True,13,2,1,1,1,0,0,7,4,3,105,133,117,1.33
+P03_cancel_refund,BR-21,CONST (business constant),False,12,3,1,1,0,0,1,2,2,0,92,46,71,1.14
+P04_hourly_charge,BR-04,ARITH (formula change),True,11,3,1,1,0,0,1,3,2,1,125,107,105,1.13
+P05_validate_hourly,BR-04 / BRG-02,GUARD_INSERT (new validation),False,8,1,1,1,1,0,0,2,2,0,41,50,62,0.75
+P06_validate_nights,BR-03,CONST (boundary in condition),True,9,2,1,1,0,0,1,3,2,1,79,85,82,1.03
+P07_select_best_discount,BR-42,ROR (tie-break),False,4,1,1,1,0,0,1,2,2,0,29,61,76,0.69
+P08_voucher_cap,BR-40 / BR-43,STMT_INSERT (cap via maxDiscount),True,12,2,1,1,1,0,0,4,2,2,118,108,89,1.6
+P09_interval_conflict,BR-60,ROR x2 (closed -> half-open interval),False,4,2,1,1,0,0,1,2,2,0,54,66,113,0.91
+P10_room_availability,BR-61 / BRG-05,LOOP_RESTRUCTURE (per-night demand),True,10,1,1,5,2,3,0,14,13,1,79,149,235,1.85
+P11_guest_age,BR-31,BRANCH_INSERT (birthday adjustment),False,16,3,1,3,2,0,1,5,5,0,110,103,160,1.74
+P12_extra_person_surcharge,BR-30 / BR-31,ELSE_TO_ELIF (infants free),True,10,1,1,1,1,0,0,4,2,2,84,110,98,1.42
+P13_settle_amount_due,BR-84,BRANCH_INSERT (refund branch),False,7,1,1,1,1,0,0,2,2,0,48,66,80,0.8
+P14_room_transition,BR-65 / BR-69 / BRG-04,DATA (transition table),True,16,2,1,1,0,0,1,3,2,1,148,130,160,1.71
+P15_password_length,BR-70,"CALL_CHANGE (NFC, no strip)",False,4,1,1,2,1,0,1,3,3,0,31,70,128,0.78

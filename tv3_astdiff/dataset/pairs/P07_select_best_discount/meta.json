@@ -1,0 +1,22 @@
+{
+  "id": "P07_select_best_discount",
+  "br": "BR-42",
+  "change_category": "ROR (tie-break)",
+  "entry": "select_best_discount",
+  "description": "On a tie, VIP discount now wins over the voucher (>= becomes >).",
+  "has_cosmetic_noise": false,
+  "probes": [
+    [
+      100000,
+      100000
+    ],
+    [
+      100000,
+      100001
+    ],
+    [
+      100001,
+      100000
+    ]
+  ]
+}
