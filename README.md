@@ -54,7 +54,7 @@ pip install -r requirements.txt
 ./reproduce.sh
 ```
 
-The script rebuilds the 15 pairs, validates them, runs the extractor self-tests, recomputes Table III, re-executes all 135 generated suites against both versions, and regenerates Tables IV–V, Fig. 2–3, and the per-pair table. Every output except the extraction timings (`extraction_ms`, machine-dependent) matches the committed files byte for byte. Python ≥ 3.10.
+The script rebuilds the 15 pairs, validates them, runs the extractor self-tests, recomputes Table III, re-executes all 135 generated suites against both versions, and regenerates Tables IV–V, Fig. 2–3, and the per-pair table. All tables and all CSV/JSON results match the committed files byte for byte. Only the extraction timings (extraction_ms, max_extraction_ms) and the figure files (PNG/PDF, which depend on the matplotlib version and fonts) may differ between machines. Python ≥ 3.10.
 
 ## Dataset (Section IV.A)
 
