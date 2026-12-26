@@ -12,7 +12,8 @@ This repository holds the dataset, tools, generated test suites, and evaluation 
 
 ```
 .
-├── reproduce.sh                  # one command: regenerate every TV3 number, table and figure
+├── reproduce.sh                  # one command: regenerate every TV3 number, table and figure (pilot)
+├── reproduce_p0.sh               # P0 (A–G): re-evaluate the saved suites, no API call
 ├── requirements.txt              # pytest, matplotlib (no network or API key needed to reproduce)
 ├── tv3_astdiff/
 │   ├── dataset/
@@ -29,7 +30,9 @@ This repository holds the dataset, tools, generated test suites, and evaluation 
 │   │   ├── per_pair_table.py     # per-pair outcome table (P01–P15 × runs × methods)
 │   │   ├── report_tables.py      # same tables for a single run
 │   │   └── plot_results.py       # single-run figures
-│   └── tests/test_delta_ast.py   # 8 self-tests of the extractor
+│   │   ├── p0_eval.py            # P0: plan-driven Before/After evaluation, strict hits, any_hit, size, smells
+│   │   └── aggregate_p0.py       # P0: summary, paired contrasts (McNemar, Holm), cluster bootstrap D−B
+│   └── tests/                    # 8 extractor self-tests + 11 tests of the P0 scoring rules
 ├── tv4_pipeline/                 # TV4: test generation with Gemini (see tv4_pipeline/README.md)
 │   ├── run_pipeline.py, run_all.ps1
 │   ├── src/                      # llm_client, baseline, pipeline_2stage (ΔAST v1/v2), runner, metrics
@@ -54,11 +57,19 @@ pip install -r requirements.txt
 ./reproduce.sh
 ```
 
-The script rebuilds the 15 pairs, validates them, runs the extractor self-tests, recomputes Table III, re-executes all 135 generated suites against both versions, and regenerates Tables IV–V, Fig. 2–3, and the per-pair table. All tables and all CSV/JSON results match the committed files byte for byte. Only the extraction timings (extraction_ms, max_extraction_ms) and the figure files (PNG/PDF, which depend on the matplotlib version and fonts) may differ between machines. Python ≥ 3.10.
+The script rebuilds the 15 pairs, validates them, runs the extractor self-tests, recomputes Table III, re-executes all 135 generated suites against both versions, and regenerates Tables IV–V, Fig. 2–3, and the per-pair table. All tables and all CSV/JSON results match the committed files byte for byte. Only the extraction timings (`extraction_ms`, `max_extraction_ms`) and the figure files (PNG/PDF, which depend on the matplotlib version and fonts) may differ between machines. Python ≥ 3.10.
+
+## P0 ablation (A–G), in progress
+
+The pilot above is kept unchanged. P0 runs seven configurations (A: After only; B: Before + After; C: B + unified diff; D: B + ΔAST; E: D + rationale; F: rationale + signature; G: F without anti-smell rules) on the same 15 pairs, three runs each (315 planned slots in `experiments/p0/plan.jsonl`; primary contrast D − B).
+
+- `python3 tv3_astdiff/src/run_extraction.py tv3_astdiff/dataset/pairs experiments/p0/extraction --p0` writes the generator input (`id, entry, before_code, after_code, line_diff, delta_ast`; no probes or expected values).
+- `bash reproduce_p0.sh` scores every slot from the saved suites in `experiments/p0/generated_tests/run{r}/{arm}/{pair}/test_generated.py` and writes `per_test.csv`, `per_suite.csv`, `summary.csv`, `contrasts.csv`, `primary_d_minus_b.json`, `tables_p0.md`.
+- Scoring: a test is a hit only for an assertion failure on Before and a pass on After; `any_hit` is reported for every suite, including BROKEN ones. The pilot logs now carry the same `strict_hit` column; their `verdict` column and all pilot tables are unchanged.
 
 ## Dataset (Section IV.A)
 
-- **15 Before/After pairs** of Python functions built from the documented business-rule revisions (v1.0 → v1.2) of our course system under test, a Hotel Management System (HMS). The pairs are constructed, not mined from open-source commits.
+- **15 Before/After pairs** of Python functions written by the authors from the business rules (v1.2) of our course system under test, a Hotel Management System (HMS). The After version implements the current rule; the Before version is an earlier form of the rule. For 3 pairs (P05, P10, P14) that earlier form is a revision recorded in the rules' decision log; for the others it was written for the dataset. The pairs are not mined from open-source commits.
 - **Change categories:** relational operator, constant, new branch or guard, `else` → `elif`, statement insertion, formula, loop restructuring, data structure, library call (Table II).
 - **Validity check:** each pair has 3 boundary-value probes from the business rules; a pair is kept only if at least one probe gives a different output on Before and After. Result: 15/15 pairs valid, 22/45 probes differ (`experiments/extraction/dataset_ground_truth.csv`).
 

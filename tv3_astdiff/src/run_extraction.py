@@ -10,7 +10,13 @@ Token counts use a simple lexical tokenizer (identifiers / numbers /
 punctuation), an approximation of LLM tokens that is identical for all
 three representations, so ratios are comparable.
 
-Usage: python3 src/run_extraction.py [dataset/pairs] [outputs]
+Usage: python3 src/run_extraction.py [dataset/pairs] [outputs] [--p0]
+
+--p0 (P0 ablation, A-G): llm_inputs.jsonl additionally carries before_code and
+line_diff (the same unified diff, 3 context lines) and omits the rule id `br`.
+Keys: id, entry, before_code, after_code, line_diff, delta_ast. Probes and
+expected outputs are never written to llm_inputs.jsonl. Without --p0 the
+pilot output is unchanged.
 """
 import csv
 import difflib
@@ -36,8 +42,10 @@ def nloc(s):
 
 
 def main():
-    root = sys.argv[1] if len(sys.argv) > 1 else "dataset/pairs"
-    out = sys.argv[2] if len(sys.argv) > 2 else "outputs"
+    args = [x for x in sys.argv[1:] if x != "--p0"]
+    p0 = "--p0" in sys.argv[1:]
+    root = args[0] if len(args) > 0 else "dataset/pairs"
+    out = args[1] if len(args) > 1 else "outputs"
     os.makedirs(os.path.join(out, "delta_ast"), exist_ok=True)
     rows, llm_inputs = [], []
     for pid in sorted(os.listdir(root)):
@@ -79,8 +87,12 @@ def main():
             tok_full_after=ntok(a), tok_line_diff=ntok(udiff), tok_delta_ast=ntok(text),
             extraction_ms=round(ms, 2)))
         print(text, end="\n\n")
-        llm_inputs.append(dict(id=pid, entry=meta["entry"], br=meta["br"],
-                               after_code=a, delta_ast=text))
+        if p0:
+            llm_inputs.append(dict(id=pid, entry=meta["entry"], before_code=b, after_code=a,
+                                   line_diff=udiff, delta_ast=text))
+        else:
+            llm_inputs.append(dict(id=pid, entry=meta["entry"], br=meta["br"],
+                                   after_code=a, delta_ast=text))
     with open(os.path.join(out, "llm_inputs.jsonl"), "w", encoding="utf-8") as f:
         for x in llm_inputs:
             f.write(json.dumps(x, ensure_ascii=False) + "\n")

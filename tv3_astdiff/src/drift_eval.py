@@ -4,6 +4,8 @@ Each generated test is executed twice: against the Before version and the
 After version of its pair, and classified:
 
   DETECT   fails on Before, passes on After  -> captures the new behaviour
+           (`verdict` keeps the original pilot label, which also counts a runtime
+           error on Before; `strict_hit` = 1 only for an assertion failure on Before)
   NEUTRAL  passes on both                    -> exercises unchanged behaviour only
   STALE    passes on Before, fails on After  -> oracle encodes the OLD logic
                                                (strongest form of semantic drift)
@@ -50,7 +52,9 @@ def run_version(code_path, test_files, extra_alias=None):
         for t in test_files:
             shutil.copy(t, os.path.join(tmp, os.path.basename(t)))
         xml = os.path.join(tmp, "report.xml")
-        env = dict(os.environ, PYTHONPATH=tmp, PYTHONDONTWRITEBYTECODE="1")
+        # tests never see API keys or credentials of the generation environment
+        env = {k: v for k, v in os.environ.items() if not any(t in k.upper() for t in ("API_KEY", "TOKEN", "SECRET"))}
+        env.update(PYTHONPATH=tmp, PYTHONDONTWRITEBYTECODE="1")
         try:
             subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
                             "-o", "addopts=", f"--junitxml={xml}", "--rootdir", tmp,
@@ -111,8 +115,9 @@ def evaluate(tests_root, pairs_root, out_dir):
             for tid in sorted(set(rb) | set(ra)):
                 c = classify(rb.get(tid, "error"), ra.get(tid, "error"))
                 cls[tid] = c
-                rows.append(dict(method=method, pair=pid, test=tid, before=rb.get(tid, "-"),
-                                 after=ra.get(tid, "-"), verdict=c))
+                bb, aa = rb.get(tid, "-"), ra.get(tid, "-")
+                rows.append(dict(method=method, pair=pid, test=tid, before=bb, after=aa, verdict=c,
+                                 strict_hit=int(bb == "fail" and aa == "pass")))
             collected = not any(k.startswith("<") for k in ra)
             # IV.C outcome (exactly one per pair; BROKEN checked first)
             if not collected or not ra or any(v == "collect_error" for v in ra.values()):
@@ -157,7 +162,7 @@ def evaluate(tests_root, pairs_root, out_dir):
                                                          for p in pair_stats) / P, 1),
             per_pair=pair_stats)
     with open(os.path.join(out_dir, "drift_per_test.csv"), "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, ["method", "pair", "test", "before", "after", "verdict"])
+        w = csv.DictWriter(f, ["method", "pair", "test", "before", "after", "verdict", "strict_hit"])
         w.writeheader()
         w.writerows(rows)
     with open(os.path.join(out_dir, "drift_summary.json"), "w", encoding="utf-8") as f:

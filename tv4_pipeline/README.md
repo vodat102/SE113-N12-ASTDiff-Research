@@ -55,7 +55,7 @@ TV4 labels each suite with `valid_regression`, `semantic_drift`, `invalid_on_aft
 | invalid_on_after | BROKEN | 11 | 11 | 4 |
 | syntax_error | OTHER | 0 | 0 | 1 |
 
-TV4's `regression_catch_rate_percent` therefore equals the DETECT rate in TABLE IV. The 135 test files in TV4's package also match the files in `experiments/generated_tests/` (same file sizes for all 135; SHA-256 spot check identical).
+TV4's `regression_catch_rate_percent` therefore equals the DETECT rate in TABLE IV. The 135 test files in TV4's package also match the files in `experiments/generated_tests/` (same content for all 135; Git normalizes line endings to LF in the repository, so byte hashes differ from TV4's Windows copies only by line endings).
 
 ## Running the pipeline
 

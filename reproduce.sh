@@ -14,7 +14,7 @@ echo "[1/5] Build the 15 Before/After pairs and check every pair has an observab
 $PY dataset/build_dataset.py
 $PY src/validate_dataset.py dataset/pairs "$X/dataset_ground_truth.csv"
 
-echo "[2/5] Self-tests of the ΔAST extractor"
+echo "[2/5] Self-tests (ΔAST extractor and P0 scoring rules)"
 $PY -m pytest -q tests
 
 echo "[3/5] ΔAST extraction + line-diff comparison (Table III) + LLM inputs for the generator"
