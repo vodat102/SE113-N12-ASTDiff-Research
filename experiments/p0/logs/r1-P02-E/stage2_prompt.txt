@@ -1,0 +1,90 @@
+Generate exactly three pytest cases after parameter expansion for early_checkin_fee.
+Use this import: from target import early_checkin_fee
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def early_checkin_rate(hour, minute=0):
+    t = hour * 60 + minute
+    if t >= 14 * 60:
+        return 0
+    elif t >= 12 * 60:
+        return 30
+    else:
+        return 50
+
+
+def early_checkin_fee(nightly_rate, hour, minute=0):
+    return nightly_rate * early_checkin_rate(hour, minute) // 100
+```
+
+### After Code
+```python
+def early_checkin_rate(hour, minute=0):
+    """Surcharge (percent of one night) for early check-in, BR-10."""
+    t = hour * 60 + minute  # minutes since midnight, business timezone
+    if t >= 14 * 60:
+        return 0
+    elif t >= 12 * 60:
+        return 30
+    elif t >= 6 * 60:
+        return 50
+    else:
+        return 100
+
+
+def early_checkin_fee(nightly_rate, hour, minute=0):
+    return nightly_rate * early_checkin_rate(hour, minute) // 100
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/2 function(s) affected, 1 edit(s)
+[INSERTED Elif-Branch] after:L8-L11 | in def early_checkin_rate(hour, minute=0) > else of `if t >= 14 * 60` > else of `elif t >= 12 * 60`
+    + elif t >= 6 * 60:
+    +     return 50
+    + else:
+    +     return 100
+    • wraps unchanged statement(s): `return 50`
+[INPUT SLICE] early_checkin_rate: hour, minute (via t)
+[CALLERS] early_checkin_rate ← early_checkin_fee
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The update to `early_checkin_rate` introduces a more granular pricing structure for check-ins occurring before 12:00 PM. Previously, any check-in time before 12:00 PM resulted in a flat rate of 50%. The new logic splits this bracket: check-ins between 6:00 AM and 11:59 AM are charged 50%, while check-ins before 6:00 AM are charged 100% of the nightly rate. Documentation comments and time-zone context remarks were also added.
+* **Hypotheses:** The business requirement (referenced as "BR-10") likely demanded harsher penalties for very early arrivals (e.g., checking in in the middle of the night or early morning), while preserving the 50% rate for late-morning arrivals.
+* **Unknowns:** *None.*
+
+---
+
+### Behavior Contrast Table
+
+| Input (Hour, Minute) | Before Output Rate (%) | After Output Rate (%) | Note / Fee impact for a 100-unit nightly rate |
+| :--- | :--- | :--- | :--- |
+| **14:00** (2:00 PM) | `0` | `0` | Standard/late check-in (Free) |
+| **13:00** (1:00 PM) | `30` | `30` | Moderate early check-in |
+| **12:00** (12:00 PM) | `30` | `30` | Moderate early check-in boundary |
+| **11:59** (11:59 AM) | `50` | `50` | Transition point into morning bracket |
+| **06:00** (6:00 AM) | `50` | `50` | Early morning boundary |
+| **05:59** (5:59 AM) | `50` | `100` | **Changed:** Shifts from 50% fee to 100% fee |
+| **00:00** (Midnight) | `50` | `100` | **Changed:** Shifts from 50% fee to 100% fee |
+
+---
+
+### Boundary Cases
+* **12:00 PM (`12 * 60` minutes):** Unchanged boundary. Evaluates to 30% in both versions.
+* **06:00 AM (`6 * 60` minutes):** New critical boundary. Check-ins at exactly 6:00 AM evaluate to 50%, whereas one minute prior (5:59 AM) evaluates to 100%.
+* **14:00 PM (`14 * 60` minutes):** Unchanged boundary. Evaluates to 0% in both versions.
+
+---
+
+### Unchanged Behavior
+* Check-in times at or after 14:00 (2:00 PM) continue to return `0` percent fee.
+* Check-in times from 12:00 PM up to, but not including, 14:00 continue to return `30` percent fee.
+* Check-in times from 6:00 AM up to, but not including, 12:00 PM continue to return `50` percent fee.
+* The calculation mechanism of `early_checkin_fee` (multiplying the nightly rate by the percentage rate and performing integer division by 100) remains completely unchanged.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

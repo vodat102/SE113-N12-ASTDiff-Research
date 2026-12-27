@@ -1,0 +1,59 @@
+Generate exactly three pytest cases after parameter expansion for late_checkout_fee.
+Use this import: from target import late_checkout_fee
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def late_checkout_rate(hour, minute=0):
+    pass
+
+def late_checkout_fee(nightly_rate, hour, minute=0):
+    pass
+```
+
+### Behavior Rationale
+Based on the provided code and syntactic change slice, here is a review of the change for `late_checkout_fee` (via `late_checkout_rate`).
+
+### 1. Inferred Intent
+* **Observed Code Facts:** The comparison operator for the first time threshold in `late_checkout_rate` was changed from strict less-than (`<`) to less-than-or-equal-to (`<=`) against `12 * 60` (12:00 PM / noon).
+* **Hypothesis:** The intent is to include the exact hour of 12:00 PM within the free tier (`0` rate) rather than treating it as the start of a chargeable bracket. Previously, any time strictly less than 12:00 PM was free, but exactly 12:00 PM would have fallen into the subsequent condition (though the previous code jumped straight from `< 12:00` to `<= 15:00`, meaning 12:00 itself previously incurred a `30` rate). The change ensures checkouts at exactly 12:00 PM incur a `0` rate.
+
+---
+
+### 2. Behavior Contrast Table (Concrete Inputs)
+Assuming a standard `nightly_rate` of `200`:
+
+| Input (`hour`, `minute`, `nightly_rate`) | Before Rate (%) | Before Fee | After Rate (%) | After Fee |
+| :--- | :--- | :--- | :--- | :--- |
+| `(11, 59, 200)` | 0 | 0 | 0 | 0 |
+| `(12, 0, 200)` | 30 | 60 | 0 | 0 |
+| `(12, 1, 200)` | 30 | 60 | 30 | 60 |
+| `(15, 0, 200)` | 30 | 60 | 30 | 60 |
+| `(18, 0, 200)` | 50 | 100 | 50 | 100 |
+
+---
+
+### 3. Boundary Cases
+* **Exact Threshold (12:00 PM):** `hour=12, minute=0` is the primary boundary case affected. It transitions from returning a rate of `30` (Before) to `0` (After).
+* **Minute-before Threshold (11:59 AM):** `hour=11, minute=59` remains unchanged, returning a rate of `0`.
+* **Minute-after Threshold (12:01 PM):** `hour=12, minute=1` remains unchanged, returning a rate of `30`.
+
+---
+
+### 4. Unchanged Behavior
+* All checkouts occurring before 12:00 PM (`t < 12 * 60`) continue to result in a `0` rate and fee.
+* All checkouts occurring after 12:00 PM up to 3:00 PM (`12:01` to `15:00`) continue to result in a `30` rate (30% of the nightly rate).
+* All checkouts in the 3:01 PM to 6:00 PM bracket continue to result in a `50` rate.
+* All checkouts after 6:00 PM continue to result in a `100` rate.
+* Integer arithmetic and percentage calculation logic in `late_checkout_fee` remain completely untouched.
+
+---
+
+### 5. Unknowns
+* **Business Intent Validation:** **[UNKNOWN]** Whether 12:00 PM was explicitly intended to be free by business rules, or if the change was made to correct an off-by-one/boundary defect reported by users, cannot be definitively proven solely from the code diff without specification documents or commit messages.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

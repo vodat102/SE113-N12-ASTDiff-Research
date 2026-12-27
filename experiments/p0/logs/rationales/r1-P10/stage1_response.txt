@@ -1,0 +1,39 @@
+### Inferred Intent
+*Observed Code Facts:* 
+The function `is_available` was refactored from checking range-wide booking overlap counts to evaluating availability on an individual night-by-night granularity within the requested interval. 
+
+*Hypothesis:* 
+The original implementation incorrectly assumed that any booking overlapping with the requested interval *at all* consumed capacity across the entire interval, or it failed to properly account for bookings that only cover a subset of the requested nights. The intent is to fix capacity checks for multi-night bookings so that a request is only denied if capacity is exceeded on *at least one specific night* within the requested range, rather than counting total intersecting bookings.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`supply`, `bookings`, `req_start`, `req_end`) | Before Behavior | After Behavior |
+| :--- | :--- | :--- |
+| `1`, `[(0, 5)]`, `1`, `3` | Returns `False` (interval `[1, 3)` overlaps with `[0, 5)`, `0 + 1 <= 1` is True? Wait: overlapping count = 1, `1 + 1 <= 1` evaluates to **`False`**). | Returns **`True`** (night 1 has demand 1, night 2 has demand 1; max demand + new request = 2 > supply 1? Wait: if supply is 1 and existing booking covers it, demand is 1, `1 + 1 > 1` triggers **`False`**). *Let's correct with a clearer contrast:* |
+| `1`, `[(1, 2)]`, `2`, `3` | Returns **`False`** (the booking `[1, 2)` strictly overlaps with requested `[2, 3)` under old logic because `1 < 3` and `2 < 2` is False... wait, old condition: `s < req_end` (`1 < 3`) and `req_start < e` (`2 < 2` -> False), so overlap = 0. Returns `0 + 1 <= 1` (**`True`**)). | Returns **`True`** (The existing booking ends at 2, the new request starts at 2. No night overlaps, demand is 0, returns **`True`**). |
+| `1`, `[(0, 2), (2, 4)]`, `1`, `3` | Old logic counts *both* bookings as overlapping (`s < 3` and `1 < e`), yielding 2 overlaps. `2 + 1 <= 1` returns **`False`**. | New logic checks night 1 (covered by booking 1, demand = 1) and night 2 (covered by booking 2, demand = 1). Max demand + new request (`1 + 1 > 1`) exceeds supply, returns **`False`**. |
+
+*(Note: Exact numerical evaluations depend on Python's half-open interval semantics `[start, end)`).*
+
+---
+
+### Boundary Cases
+
+*   **Zero-length requests (`req_start == req_end`):**
+    *   *Observed:* The `range(req_start, req_end)` is empty.
+    *   *Behavior:* The loop does not execute, and the function immediately returns `True`.
+*   **Exact boundary touching (`booking.end == req_start` or `booking.start == req_end`):**
+    *   *Observed:* Uses half-open intervals (`s <= night < e`). A booking ending at `night` does not include that night.
+    *   *Behavior:* Touch-points do not contribute to demand for that specific night, allowing back-to-back reservations without capacity clashes.
+*   **Supply limits (`supply = 0`):**
+    *   *Observed:* Any night with `demand >= 0` will trigger `demand + 1 > 0`, causing an immediate return of `False`.
+
+---
+
+### Unchanged Behavior
+
+*   The function signature and parameter names (`supply`, `bookings`, `req_start`, `req_end`) remain identical.
+*   The function still returns a boolean (`True` or `False`).
+*   *Unknown:* Whether callers rely on the exact performance profile (the new version iterates per night, which may be slower for very long intervals compared to the old linear scan over bookings, though correctness is improved).

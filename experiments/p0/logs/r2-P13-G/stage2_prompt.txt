@@ -1,0 +1,40 @@
+Generate exactly three pytest cases after parameter expansion for settle.
+Use this import: from target import settle
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def settle(total, deposit_paid):
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The function calculates the difference between a total cost and a deposit paid (`amount_due`). Previously, if this difference was less than or equal to zero, the function defaulted to returning a "NONE" action with a value of zero. The update introduces an intermediate conditional check for strictly negative values of `amount_due`.
+* **Hypothesis:** The intent is to handle overpayments (where the deposit paid exceeds the total) by explicitly issuing a refund action and calculating the positive absolute magnitude of the overpayment, rather than treating under-charges and exact payments the same as overpayments.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`total`, `deposit_paid`) | Before Behavior | After Behavior |
+| :--- | :--- | :--- |
+| `(100, 40)` (Positive Due) | `("CHARGE", 60)` | `("CHARGE", 60)` (Unchanged) |
+| `(100, 100)` (Exact Payment) | `("NONE", 0)` | `("NONE", 0)` (Unchanged) |
+| `(100, 150)` (Overpayment) | `("NONE", 0)` | `("REFUND", 50)` |
+
+---
+
+### Boundary Cases
+* **Zero Difference (`total == deposit_paid`):** `amount_due` evaluates to `0`. Both before and after code bypass the `>` and `<` conditions to land on the default fallback, returning `("NONE", 0)`. **(Unchanged)**
+* **Negative Difference by a Small Margin (`deposit_paid > total`):** `amount_due` evaluates to a negative number. The before code treats this as a zero-balance/no-action case, whereas the after code triggers the refund branch, inverting the sign to return a positive refund amount. **(Changed)**
+* **Positive Difference (`total > deposit_paid`):** `amount_due` is strictly positive. Both before and after code execute the initial conditional branch and return a charge with the positive due amount. **(Unchanged)**
+
+---
+
+### Unchanged Behavior
+* Exact payments (where `deposit_paid` equals `total`) continue to return `("NONE", 0)`.
+* Underpayments (where `deposit_paid` is less than `total`) continue to return `("CHARGE", amount_due)` with the exact positive difference.
+* Numerical calculation mechanics (`total - deposit_paid`) remain identical.

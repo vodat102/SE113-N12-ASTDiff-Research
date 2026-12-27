@@ -1,0 +1,49 @@
+Generate exactly three pytest cases after parameter expansion for can_transition.
+Use this import: from target import can_transition
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+class IllegalStateTransition:
+    pass
+
+def can_transition(src, dst):
+    pass
+
+def transition(src, dst):
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The allowed state transitions mapping (`ALLOWED`) was modified. Specifically, for the `"RESERVED"` source state, the target state `"OUT_OF_SERVICE"` was removed from the set of permitted destinations. The function `can_transition` relies directly on this mapping.
+* **Hypothesis:** The intent is to enforce a business rule (referenced as "BR-65" in the comments) stating that a room in the `"RESERVED"` state can no longer transition directly to `"OUT_OF_SERVICE"`, requiring it to be unassigned first.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`src`, `dst`) | Before Behavior (Allowed?) | After Behavior (Allowed?) |
+| :--- | :--- | :--- |
+| `("RESERVED", "OUT_OF_SERVICE")` | `True` | `False` |
+| `("RESERVED", "AVAILABLE")` | `True` | `True` |
+| `("RESERVED", "OCCUPIED")` | `True` | `True` |
+
+---
+
+### Boundary Cases
+* **Unknown State Inputs:** If an unregistered or invalid string is passed as `src` (e.g., `("UNKNOWN", "AVAILABLE")`), `ALLOWED.get` defaults to an empty set, resulting in `False` both before and after the change (unchanged behavior).
+* **Self-Transitions:** Attempting to transition a state to itself (e.g., `("RESERVED", "RESERVED")`) returns `False` both before and after the change, as self-transitions are absent from the mapping.
+
+---
+
+### Unchanged Behavior
+* The validation logic and structure of `can_transition` and `transition` remain identical.
+* All state transitions originating from `"AVAILABLE"`, `"OCCUPIED"`, `"CLEANING"`, and `"OUT_OF_SERVICE"` (other than the modified `"RESERVED"` row) behave identically.
+* Exception raising behavior in `transition` when `can_transition` evaluates to `false` is unchanged.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

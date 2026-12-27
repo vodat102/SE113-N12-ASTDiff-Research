@@ -1,0 +1,66 @@
+Generate exactly three pytest cases after parameter expansion for validate_hourly.
+Use this import: from target import validate_hourly
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def validate_hourly(start_hour, hours):
+    if start_hour < 6 or start_hour > 22:
+        return False
+    if hours < 1 or hours > 10:
+        return False
+    return True
+```
+
+### After Code
+```python
+def validate_hourly(start_hour, hours):
+    if start_hour < 6 or start_hour > 22:
+        return False
+    if hours < 1 or hours > 10:
+        return False
+    if start_hour + hours > 24:
+        return False
+    return True
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/1 function(s) affected, 1 edit(s)
+[INSERTED If-Branch] after:L6-L7 | in def validate_hourly(start_hour, hours)
+    + if start_hour + hours > 24:
+    +     return False
+[INPUT SLICE] validate_hourly: start_hour, hours
+
+### Behavior Rationale
+### Inferred Intent
+*   **Observed Code Facts:** The update introduces a validation check ensuring that the sum of `start_hour` and `hours` does not exceed 24. If it does, the function returns `False`.
+*   **Hypotheses:** The intent is likely to prevent hourly schedules or time spans from spilling past a 24-hour day limit (midnight).
+
+---
+
+### Behavior Contrast Table
+
+| Input (`start_hour`, `hours`) | Before Behavior | After Behavior | Reason for Change |
+| :--- | :--- | :--- | :--- |
+| `(20, 3)` | `True` | `True` | Valid start, valid duration, total is 23 (within 24). |
+| `(20, 5)` | `True` | `False` | Total is 25 (> 24); rejected by the new limit. |
+| `(24, 1)` | `False` | `False` | Rejected by the existing start hour boundary check. |
+
+---
+
+### Boundary Cases
+*   **Exact Boundary (`start_hour + hours == 24`):** *(Hypothesis)* Based on the `> 24` condition, an exact sum of 24 evaluates to `True` (e.g., `start_hour=20, hours=4`). *(Unknown: Whether the business domain treats hour 24 as valid or strictly requires ending at hour 23).*
+*   **Just Over Boundary (`start_hour + hours == 25`):** Evaluates to `False` due to the new check.
+
+---
+
+### Unchanged Behavior
+*   Inputs where `start_hour` is less than 6 or greater than 22 continue to return `False` immediately.
+*   Inputs where `hours` is less than 1 or greater than 10 continue to return `False` immediately.
+*   Inputs that satisfy all initial checks and whose combined total (`start_hour + hours`) is 24 or less continue to return `True`.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

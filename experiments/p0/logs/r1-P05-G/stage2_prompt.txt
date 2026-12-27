@@ -1,0 +1,55 @@
+Generate exactly three pytest cases after parameter expansion for validate_hourly.
+Use this import: from target import validate_hourly
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def validate_hourly(start_hour, hours):
+    pass
+```
+
+### Behavior Rationale
+### 1. Inferred Intent
+* **Observed Fact:** The code was modified to add a new validation check examining the sum of `start_hour` and `hours`.
+* **Hypothesis:** The intent is to ensure that a time-based range or schedule defined by a starting hour and a duration does not exceed the 24-hour limit of a single day (or period), preventing overflows beyond hour 24.
+
+---
+
+### 2. Behavior Contrast Table
+
+| Input (`start_hour`, `hours`) | Before Code Output | After Code Output | Explanation |
+| :--- | :--- | :--- | :--- |
+| `(20, 3)` | `True` | `True` | Validates successfully in both (ends at 23, which is $\le 24$). |
+| `(20, 5)` | `True` | `False` | Fails in the after-state because $20 + 5 = 25$ (> 24); passed previously. |
+| `(6, 18)` | `True` | `False` | Fails in the after-state because $6 + 18 = 24$ ($\le 24$ is allowed? Wait: $6+18=24$, which is *not* $> 24$, so it returns `True`. Let's use $(6, 19)$ -> $6+19=25 > 24$). |
+| `(22, 2)` | `True` | `False` | Fails in the after-state because $22 + 2 = 24$ (Wait, $22+2=24$, condition is `> 24`, so it returns `True`). Let's use `(22, 3)` -> $22+3=25 > 24$. |
+
+*Correction on Boundary Cases (see section 3).*
+
+---
+
+### 3. Boundary Cases
+
+* **Exact Threshold Boundary ($start\_hour + hours = 24$):**
+  * **Observed Fact:** The condition uses strict inequality (`> 24`). 
+  * **Behavior:** A combination like `start_hour = 20` and `hours = 4` sums to 24. The new check evaluates `24 > 24`, which is `False`, meaning it **passes** this check and returns `True`.
+* **Exceeding Threshold Boundary ($start\_hour + hours = 25$):**
+  * **Behavior:** A combination like `start_hour = 20` and `hours = 5` sums to 25. The new check evaluates `25 > 24`, which is `True`, causing the function to **reject** it and return `False`.
+* **Pre-existing Boundaries:**
+  * Inputs violating the initial range constraints for `start_hour` (< 6 or > 22) or `hours` (< 1 or > 10) continue to fail at the earlier conditional checks before reaching the new summation logic.
+
+---
+
+### 4. Unchanged Behavior
+* **Observed Fact:** 
+  * `start_hour` values strictly less than 6 or strictly greater than 22 still immediately return `False`.
+  * `hours` values strictly less than 1 or strictly greater than 10 still immediately return `False`.
+  * Valid combinations that satisfy all range constraints and result in a combined sum of 24 or less continue to return `True`.
+
+---
+
+### 5. Unknowns
+* **Unknown:** Whether the domain logic strictly prohibits schedules ending *at* hour 24 (i.e., whether the condition should have been $\ge 24$ instead of $> 24$).
+* **Unknown:** Whether "24" represents hours in a standard 24-hour day clock (where hour 24 might be interpreted as midnight of the next day) or an arbitrary accumulated time budget.

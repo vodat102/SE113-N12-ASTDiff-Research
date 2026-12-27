@@ -1,0 +1,54 @@
+Generate exactly three pytest cases after parameter expansion for guest_category.
+Use this import: from target import guest_category
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def age_at(dob, check_in):
+    pass
+
+def classify(age):
+    pass
+
+def guest_category(dob, check_in):
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The change updates the age calculation logic from a simple year subtraction (`check_in.year - dob.year`) to a precise age calculation that checks whether the birthday has occurred yet in the check-in year (comparing month and day tuples). If the check-in date's month and day are strictly before the date-of-birth's month and day, the calculated age is decremented by one.
+* **Hypotheses:** The intent is to fix a bug where guests whose birthdays had not yet occurred in the current calendar year were being incorrectly assigned an age one year too high, which could lead to misclassification (e.g., categorizing an 11-year-old as an `ADULT` instead of a `CHILD` just before their birthday).
+* **Unknowns:** Whether time zones or leap years (beyond the built-in behavior of standard month/day tuple comparison) were intended to be handled differently.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`dob`, `check_in`) | Before Output | After Output | Explanation / Contrast |
+| :--- | :--- | :--- | :--- |
+| `("2015-06-15", "2021-06-20")` | `"CHILD"` (Age 6) | `"CHILD"` (Age 6) | Birthday has passed in the check-in year; both versions compute age 6. |
+| `("2015-06-25", "2021-06-20")` | `"CHILD"` (Age 6) | `"INFANT"` (Age 5) | Birthday has *not* yet passed in the check-in year. Before: age calculated as 6 (`"CHILD"`). After: age decremented to 5 (`"INFANT"`). |
+| `("2009-10-01", "2021-05-01")` | `"ADULT"` (Age 12) | `"CHILD"` (Age 11) | Birthday has *not* yet passed. Before: age 12 (`"ADULT"`). After: age 11 (`"CHILD"`). |
+
+---
+
+### Boundary Cases
+
+* **Exact Birthday:** Check-in month and day match the date of birth month and day (e.g., `dob="2015-06-15"`, `check_in="2021-06-15"`). 
+  * *Behavior:* The tuple comparison `(c.month, c.day) < (b.month, b.day)` evaluates to `False`. The age is not decremented, correctly reflecting that the person has reached their age for the year.
+* **New Year's Eve / Day Transitions:** Check-in occurs in January before a late-year birthday.
+  * *Behavior:* Correctly decrements the year-difference by 1 because the month/day have not been reached.
+* **Leap Day Birthdays:** Born on February 29th. *(Unknown/Unspecified how Python's standard tuple comparison handles leap day edge cases without explicit date normalization, as no leap-day logic was added).*
+
+---
+
+### Unchanged Behavior
+* The `classify` function remains completely unmodified; any given integer age maps to the exact same string category (`"INFANT"`, `"CHILD"`, or `"ADULT"`) as before.
+* The public signature and return type of `guest_category(dob, check_in)` are unchanged.
+* When the check-in date falls on or after the birthday month and day in the check-in year, the resulting age and category remain identical to the previous implementation.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

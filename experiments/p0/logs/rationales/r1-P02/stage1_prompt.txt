@@ -1,0 +1,48 @@
+Review the change for early_checkin_fee. Summarize the inferred intent, a behavior contrast table with concrete inputs, boundary cases, and unchanged behavior.
+Distinguish observed code facts from hypotheses. Mark unknowns. Do not copy function bodies, source fragments or the diff into the answer. Do not write tests.
+
+### Before Code
+```python
+def early_checkin_rate(hour, minute=0):
+    t = hour * 60 + minute
+    if t >= 14 * 60:
+        return 0
+    elif t >= 12 * 60:
+        return 30
+    else:
+        return 50
+
+
+def early_checkin_fee(nightly_rate, hour, minute=0):
+    return nightly_rate * early_checkin_rate(hour, minute) // 100
+```
+
+### After Code
+```python
+def early_checkin_rate(hour, minute=0):
+    """Surcharge (percent of one night) for early check-in, BR-10."""
+    t = hour * 60 + minute  # minutes since midnight, business timezone
+    if t >= 14 * 60:
+        return 0
+    elif t >= 12 * 60:
+        return 30
+    elif t >= 6 * 60:
+        return 50
+    else:
+        return 100
+
+
+def early_checkin_fee(nightly_rate, hour, minute=0):
+    return nightly_rate * early_checkin_rate(hour, minute) // 100
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/2 function(s) affected, 1 edit(s)
+[INSERTED Elif-Branch] after:L8-L11 | in def early_checkin_rate(hour, minute=0) > else of `if t >= 14 * 60` > else of `elif t >= 12 * 60`
+    + elif t >= 6 * 60:
+    +     return 50
+    + else:
+    +     return 100
+    • wraps unchanged statement(s): `return 50`
+[INPUT SLICE] early_checkin_rate: hour, minute (via t)
+[CALLERS] early_checkin_rate ← early_checkin_fee

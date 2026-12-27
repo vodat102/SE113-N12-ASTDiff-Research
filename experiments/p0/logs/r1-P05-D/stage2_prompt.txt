@@ -1,0 +1,38 @@
+Generate exactly three pytest cases after parameter expansion for validate_hourly.
+Use this import: from target import validate_hourly
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def validate_hourly(start_hour, hours):
+    if start_hour < 6 or start_hour > 22:
+        return False
+    if hours < 1 or hours > 10:
+        return False
+    return True
+```
+
+### After Code
+```python
+def validate_hourly(start_hour, hours):
+    if start_hour < 6 or start_hour > 22:
+        return False
+    if hours < 1 or hours > 10:
+        return False
+    if start_hour + hours > 24:
+        return False
+    return True
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/1 function(s) affected, 1 edit(s)
+[INSERTED If-Branch] after:L6-L7 | in def validate_hourly(start_hour, hours)
+    + if start_hour + hours > 24:
+    +     return False
+[INPUT SLICE] validate_hourly: start_hour, hours
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

@@ -1,0 +1,54 @@
+Generate exactly three pytest cases after parameter expansion for voucher_discount.
+Use this import: from target import voucher_discount
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def round_vnd(x):
+    """HALF_UP to 1 VND."""
+    pass
+
+def voucher_discount(room_charge, kind, value, max_discount=None):
+    pass
+```
+
+### Behavior Rationale
+### 1. Inferred Intent
+*   **Observed Code Facts:** The update to `voucher_discount` introduces an optional cap (`max_discount`) that applies exclusively when the voucher `kind` is `"PERCENT"`. A comment referencing a business rule (`BR-43`) was added to the final capping operation against the room charge.
+*   **Hypothesis:** The intent is to limit percentage-based discounts to a predefined ceiling value (e.g., a promotional maximum cap) without altering fixed-value vouchers or the ultimate constraint that a discount cannot exceed the total room charge.
+*   **Unknowns:** It is unknown whether `max_discount` should also apply to non-PERCENT voucher kinds in future requirements, or how input types (e.g., float, string, Decimal) for `max_discount` are expected to interact.
+
+---
+
+### 2. Behavior Contrast Table (Concrete Inputs)
+
+| `room_charge` | `kind` | `value` | `max_discount` | Before Code Output | After Code Output | Behavior Change |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `1000` | `"PERCENT"` | `20` | `150` | `200` | `150` | Capped by `max_discount` |
+| `1000` | `"PERCENT"` | `20` | `250` | `200` | `200` | Unchanged (below `max_discount`) |
+| `1000` | `"FIXED"` | `200` | `150` | `200` | `200` | Unchanged (`max_discount` ignored for `FIXED`) |
+
+---
+
+### 3. Boundary Cases
+
+*   **`max_discount` is `None` (Default):** The percentage discount calculates normally without any supplementary ceiling check (identical to previous behavior).
+*   **`max_discount` is equal to the calculated percentage discount:** The output remains exact and unaffected.
+*   **`max_discount` is lower than the calculated percentage discount, but higher than `room_charge`:** The output will be capped at `max_discount` by the new logic, then subsequently bounded by `room_charge` via the final return statement.
+*   **`max_discount` is `0`:** For a `"PERCENT"` voucher, the discount collapses to `0`.
+*   **Non-PERCENT kinds with `max_discount` provided:** The `max_discount` argument is completely ignored, and behavior relies solely on `value` and `room_charge`.
+
+---
+
+### 4. Unchanged Behavior
+
+*   **Fixed-Kind Vouchers:** Vouchers with `kind` other than `"PERCENT"` (e.g., `"FIXED"`) completely ignore the `max_discount` parameter, returning `value` (subject only to the room charge limit).
+*   **Room Charge Ceiling:** The final safeguard ensuring the discount never exceeds `room_charge` applies identically before and after the change.
+*   **Rounding Logic:** Percentage calculations continue to use `round_vnd` utilizing `ROUND_HALF_UP` behavior.
+*   **Missing Argument Handling:** Calling the function without supplying `max_discount` (leaving it defaulting to `None`) yields identical behavior to the legacy implementation.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

@@ -1,0 +1,35 @@
+### Inferred Intent
+* **Observed Code Facts:** The comparison operator for the earliest time threshold in `late_checkout_rate` was changed from strict less-than (`<`) to less-than-or-equal (`<=`) against 12:00 (represented as `12 * 60` minutes).
+* **Hypothesis:** The intent is to include the exact hour of 12:00 within the zero-fee tier, whereas previously, any checkout time at or after 12:00 (even exactly 12:00) would immediately trigger the next fee tier.
+
+---
+
+### Behavior Contrast Table
+
+| Nightly Rate | Hour | Minute | Before Behavior (Fee) | After Behavior (Fee) |
+| :--- | :--- | :--- | :--- | :--- |
+| 200 | 12 | 0 | 60 (rate = 30) | 0 (rate = 0) |
+| 200 | 11 | 59 | 0 (rate = 0) | 0 (rate = 0) |
+| 200 | 12 | 1 | 60 (rate = 30) | 60 (rate = 30) |
+
+---
+
+### Boundary Cases
+* **Exact Threshold (12:00 / 720 minutes):** 
+  * *Before:* Evaluated as greater than 12:00, falling into the second tier (rate = 30).
+  * *After:* Evaluated as less than or equal to 12:00, falling into the zero-fee tier (rate = 0).
+* **Minute-before Threshold (11:59 / 719 minutes):** Unchanged; both before and after treat this as belonging to the zero-fee tier.
+* **Minute-after Threshold (12:01 / 721 minutes):** Unchanged; both before and after treat this as belonging to the second tier (rate = 30).
+
+---
+
+### Unchanged Behavior
+* All checkout times strictly less than 12:00 continue to yield a rate of 0 and a fee of 0.
+* All checkout times strictly greater than 12:00 and up to 15:00 continue to yield a rate of 30.
+* All tiers above 15:00 (up to 18:00 yielding 50, and beyond 18:00 yielding 100) are entirely unaffected by this change.
+* The fee calculation logic (multiplying the nightly rate by the percentage rate and performing integer division by 100) remains structurally unchanged.
+
+---
+
+### Unknowns
+* **Unknown:** Whether business requirements explicitly dictate that a checkout at exactly 12:00 should be free, or if the change corrects a reported bug where guests checking out precisely at noon were incorrectly billed the tier-one fee.

@@ -1,0 +1,26 @@
+Generate exactly three pytest cases after parameter expansion for valid_password.
+Use this import: from target import valid_password
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def valid_password(password):
+    n = len(password.strip())
+    return 8 <= n <= 64
+```
+
+### After Code
+```python
+import unicodedata
+
+
+def valid_password(password):
+    n = len(unicodedata.normalize("NFC", password))
+    return 8 <= n <= 64
+```
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

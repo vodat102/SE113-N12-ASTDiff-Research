@@ -1,0 +1,26 @@
+Review the change for select_best_discount. Summarize the inferred intent, a behavior contrast table with concrete inputs, boundary cases, and unchanged behavior.
+Distinguish observed code facts from hypotheses. Mark unknowns. Do not copy function bodies, source fragments or the diff into the answer. Do not write tests.
+
+### Before Code
+```python
+def select_best_discount(vip_discount, voucher_discount):
+    if voucher_discount >= vip_discount:
+        return ("VOUCHER", voucher_discount)
+    return ("VIP", vip_discount)
+```
+
+### After Code
+```python
+def select_best_discount(vip_discount, voucher_discount):
+    if voucher_discount > vip_discount:
+        return ("VOUCHER", voucher_discount)
+    return ("VIP", vip_discount)
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/1 function(s) affected, 1 edit(s)
+[MODIFIED If-Condition] after:L2 | in def select_best_discount(vip_discount, voucher_discount)
+    - if voucher_discount >= vip_discount
+    + if voucher_discount > vip_discount
+    • operator `>=` → `>` in `voucher_discount > vip_discount`
+[INPUT SLICE] select_best_discount: vip_discount, voucher_discount

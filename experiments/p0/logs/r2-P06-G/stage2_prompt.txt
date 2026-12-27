@@ -1,0 +1,48 @@
+Generate exactly three pytest cases after parameter expansion for validate_nightly.
+Use this import: from target import validate_nightly
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def nights_between(check_in, check_out):
+    pass
+
+def validate_nightly(check_in, check_out):
+    """NIGHTLY stay: 1..30 nights (BR-03)."""
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The maximum allowable duration for a nightly stay validation (`validate_nightly`) was increased from 28 nights to 30 nights. A docstring was also added referencing a business rule identifier (`BR-03`).
+* **Hypotheses:** Product requirements or business rules (BR-03) were updated to allow monthly or extended nightly stays up to 30 days instead of the previous 4-week (28-day) limit.
+* **Unknowns:** The exact definition or criteria of "BR-03" outside of the provided docstring text.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`check_in`, `check_out` interval in days) | Before Behavior (`validate_nightly`) | After Behavior (`validate_nightly`) |
+| :--- | :--- | :--- |
+| **25 nights** | `True` | `True` |
+| **28 nights** | `True` | `True` |
+| **29 nights** | `False` | `True` |
+| **30 nights** | `False` | `True` |
+| **31 nights** | `False` | `False` |
+
+---
+
+### Boundary Cases
+* **Lower Bound (1 night):** Unchanged. Stays of 1 night continue to return `True`. Stays of less than 1 night (e.g., 0 or negative days) continue to return `False`.
+* **Previous Upper Bound (28 nights):** Unchanged in outcome; remains valid (`True`).
+* **New Upper Bound (30 nights):** Becomes valid (`True`). 
+* **Exceeded New Upper Bound (31 nights):** Remains invalid (`False`).
+
+---
+
+### Unchanged Behavior
+* The calculation logic (`nights_between`) remains identical, relying on ISO format date subtraction.
+* The minimum stay requirement (at least 1 night) is unchanged.
+* Inputs resulting in zero, negative, or invalid date intervals continue to be rejected (`False`).

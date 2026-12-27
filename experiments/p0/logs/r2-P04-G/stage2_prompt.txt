@@ -1,0 +1,60 @@
+Generate exactly three pytest cases after parameter expansion for hourly_charge.
+Use this import: from target import hourly_charge
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def round_vnd(x):
+    """HALF_UP to 1 VND."""
+    pass
+
+def hourly_ratio(hours):
+    pass
+
+def hourly_charge(nightly_rate, hours):
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The scaling factor applied to additional hours (beyond 3) inside the helper ratio calculation was changed from 15 to 10, and the upper cap of 100 was removed. A comment was added to the helper function documenting the new tier logic (30% base for up to 3 hours, plus 10% per extra hour).
+* **Inferred Intent:** The intent is to restructure the hourly pricing progression for stays lasting longer than 3 hours so that it scales more gradually (10% increase per hour instead of 15%) and to uncap the maximum ratio limit (previously capped at 100%).
+
+---
+
+### Behavior Contrast Table
+
+| Input (`hours`) | Before Ratio | After Ratio | Before Behavior (`hourly_charge` multiplier) | After Behavior (`hourly_charge` multiplier) |
+| :--- | :--- | :--- | :--- | :--- |
+| **4** | 45 | 40 | `0.45` × nightly rate | `0.40` × nightly rate |
+| **7** | 90 | 70 | `0.90` × nightly rate | `0.70` × nightly rate |
+| **8** | 100 | 80 | `1.00` × nightly rate (cap hit) | `0.80` × nightly rate |
+| **10** | 100 | 100 | `1.00` × nightly rate (cap hit) | `1.00` × nightly rate (natural reach) |
+| **12** | 100 | 120 | `1.00` × nightly rate (cap hit) | `1.20` × nightly rate (exceeds 100%) |
+
+---
+
+### Boundary Cases
+
+* **`hours = 3` (Lower Threshold Boundary):**
+  * **Observed & Unchanged Behavior:** Both before and after code return a ratio of 30.
+* **`hours = 4` (First Extra Hour Boundary):**
+  * **Behavior Contrast:** Before code yields 45; after code yields 40.
+* **`hours = 10` (The Old Cap Point):**
+  * **Behavior Contrast:** Before code hits its maximum limit of 100. After code naturally calculates 100 without needing a hard cap function.
+* **`hours > 10` (Exceeding the Old Cap):**
+  * **Behavior Contrast:** Before code permanently plateaus at 100. After code continues to scale linearly past 100.
+
+---
+
+### Unchanged Behavior
+* **Base Tier (`hours <= 3`):** Inputs of 3 or fewer hours produce identical ratios (30) and charges across both versions.
+* **Rounding and Currency Logic:** The rounding helper function and the final calculation structure inside the main function remain completely unmodified.
+* **Type Handling:** Decimal arithmetic and integer rounding behavior for the final monetary conversion are unchanged.
+
+---
+
+### Unknowns
+* **Unknown:** Whether the removal of the 100% cap for hours greater than 10 was intentional business logic or an oversight resulting from removing the upper limit function wrapper.

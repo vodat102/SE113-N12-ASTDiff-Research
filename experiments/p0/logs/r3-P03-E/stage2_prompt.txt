@@ -1,0 +1,100 @@
+Generate exactly three pytest cases after parameter expansion for calc_refund.
+Use this import: from target import calc_refund
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def round_vnd(x):
+    """HALF_UP to 1 VND."""
+    return int(Decimal(x).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def refund_percent(hours_left):
+    if hours_left >= 24:
+        return 100
+    if hours_left >= 12:
+        return 30
+    return 0
+
+
+def calc_refund(deposit_paid, hours_left):
+    return round_vnd(Decimal(deposit_paid) * refund_percent(hours_left) / 100)
+```
+
+### After Code
+```python
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def round_vnd(x):
+    """HALF_UP to 1 VND."""
+    return int(Decimal(x).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def refund_percent(hours_left):
+    if hours_left >= 24:
+        return 100
+    if hours_left >= 12:
+        return 50
+    return 0
+
+
+def calc_refund(deposit_paid, hours_left):
+    return round_vnd(Decimal(deposit_paid) * refund_percent(hours_left) / 100)
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/3 function(s) affected, 1 edit(s)
+[MODIFIED Return] after:L13 | in def refund_percent(hours_left) > if hours_left >= 12
+    - return 30
+    + return 50
+    • constant 30 → 50 in `return 50`
+[INPUT SLICE] refund_percent: hours_left
+[CALLERS] refund_percent ← calc_refund
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Fact:** The numeric literal returned by the intermediate helper function when `hours_left` falls into the intermediate window (greater than or equal to 12, but strictly less than 24) was changed from `30` to `50`. 
+* **Hypothesis:** The business logic or policy for late cancellations (between 12 and 24 hours prior) has been updated to offer a more generous refund tier (increasing from 30% to 50% of the deposit paid).
+
+---
+
+### Behavior Contrast Table
+
+| Input (`deposit_paid`, `hours_left`) | Before Code Behavior (Output) | After Code Behavior (Output) |
+| :--- | :--- | :--- |
+| `(100000, 25)` | `100000` *(100% tier)* | `100000` *(100% tier)* |
+| `(100000, 18)` | `30000` *(30% tier)* | `50000` *(50% tier)* |
+| `(100000, 6)` | `0` *(0% tier)* | `0` *(0% tier)* |
+
+---
+
+### Boundary Cases
+
+* **`hours_left = 24`:** Unchanged. Triggers the top tier (`100%`), resulting in a full refund of the deposit for both before and after versions.
+* **`hours_left = 12`:** Unchanged boundary condition logic, but yields a different output value due to the constant change. It now transitions into the updated intermediate tier (`50%` instead of `30%`).
+* **`hours_left = 11.99` (or any value $< 12$):** Unchanged. Both versions evaluate to the `0%` tier, resulting in a refund of `0`.
+
+---
+
+### Unchanged Behavior
+
+* **Function Signature and Parameters:** The entry-point function `calc_refund` accepts the exact same parameters (`deposit_paid`, `hours_left`).
+* **Rounding Logic:** The rounding mechanism (`round_vnd`) via `Decimal` and `ROUND_HALF_UP` remains completely unmodified.
+* **Tier Thresholds:** The conditional boundaries (`hours_left >= 24` and `hours_left >= 12`) governing which percentage bracket applies are structurally identical.
+* **Zero Refund Tier:** Cancellations made with fewer than 12 hours remaining continue to yield a `0%` refund rate.
+* **Full Refund Tier:** Cancellations made with 24 or more hours remaining continue to yield a `100%` refund rate.
+
+---
+
+### Unknowns
+* **Business Justification:** *(Unknown)* The precise stakeholder requirement or user feedback driving the shift from a 30% to a 50% intermediate refund rate is not documented in the code.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

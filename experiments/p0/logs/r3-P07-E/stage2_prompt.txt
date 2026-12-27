@@ -1,0 +1,62 @@
+Generate exactly three pytest cases after parameter expansion for select_best_discount.
+Use this import: from target import select_best_discount
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def select_best_discount(vip_discount, voucher_discount):
+    if voucher_discount >= vip_discount:
+        return ("VOUCHER", voucher_discount)
+    return ("VIP", vip_discount)
+```
+
+### After Code
+```python
+def select_best_discount(vip_discount, voucher_discount):
+    if voucher_discount > vip_discount:
+        return ("VOUCHER", voucher_discount)
+    return ("VIP", vip_discount)
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/1 function(s) affected, 1 edit(s)
+[MODIFIED If-Condition] after:L2 | in def select_best_discount(vip_discount, voucher_discount)
+    - if voucher_discount >= vip_discount
+    + if voucher_discount > vip_discount
+    • operator `>=` → `>` in `voucher_discount > vip_discount`
+[INPUT SLICE] select_best_discount: vip_discount, voucher_discount
+
+### Behavior Rationale
+### Inferred Intent
+The intent of the change is to alter the tie-breaking rule when `vip_discount` and `voucher_discount` are equal. Previously, a tie resulted in selecting the voucher discount; the update changes the tie-breaking behavior to prefer the VIP discount instead.
+
+### Behavior Contrast Table
+
+| Input (`vip_discount`, `voucher_discount`) | Before Behavior | After Behavior |
+| :--- | :--- | :--- |
+| `(10, 15)` | Returns voucher | Returns voucher |
+| `(15, 10)` | Returns VIP | Returns VIP |
+| `(10, 10)` | Returns voucher | Returns VIP |
+
+### Boundary Cases
+* **Exact Tie (`vip_discount == voucher_discount`)**: This is the core boundary case affected by the change. It transitions from favoring the voucher discount to favoring the VIP discount.
+* **Strict Inequalities (`vip_discount != voucher_discount`)**: Cases where one discount is strictly greater than the other remain unaffected.
+* **Edge numeric values (e.g., zero, negatives, floating-point numbers)**: *Unknown* (depends on whether the calling context passes non-standard numerical types, though the relational operator logic applies uniformly).
+
+### Unchanged Behavior
+* Inputs where `voucher_discount` is strictly greater than `vip_discount` continue to select the voucher.
+* Inputs where `vip_discount` is strictly greater than `voucher_discount` continue to select the VIP discount.
+* The return type format (a tuple containing a string identifier and the numeric discount value) remains unchanged.
+
+### Fact vs. Hypothesis
+* **Observed Code Facts:**
+  * The comparison operator in the conditional statement was changed from `>=` (greater than or equal to) to `>` (strictly greater than).
+  * When inputs are equal, the function now falls through to the alternate return branch instead of executing the primary `if` block.
+* **Hypotheses:**
+  * Business logic requirements were updated to prioritize VIP status or VIP-associated discounts in the event of equivalent promotional value (Hypothesis).
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

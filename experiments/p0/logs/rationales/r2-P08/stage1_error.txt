@@ -1,0 +1,1 @@
+stage1_rationale_failed (r2-P08): ConnectError: [Errno 11001] getaddrinfo failed

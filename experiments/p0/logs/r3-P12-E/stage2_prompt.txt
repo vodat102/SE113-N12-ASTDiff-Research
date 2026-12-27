@@ -1,0 +1,82 @@
+Generate exactly three pytest cases after parameter expansion for extra_person_surcharge.
+Use this import: from target import extra_person_surcharge
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def extra_person_surcharge(adults, child_ages, nights):
+    total_adults = adults
+    children = 0
+    for age in child_ages:
+        if age >= 12:
+            total_adults += 1
+        else:
+            children += 1
+    extra_adults = max(0, total_adults - 2)
+    return (extra_adults * 200000 + children * 100000) * nights
+```
+
+### After Code
+```python
+def extra_person_surcharge(adults, child_ages, nights):
+    total_adults = adults
+    children = 0
+    for age in child_ages:
+        if age >= 12:            # 12+ counts as adult
+            total_adults += 1
+        elif age >= 6:           # 6-11: 100,000/night; under 6: free
+            children += 1
+    extra_adults = max(0, total_adults - 2)
+    return (extra_adults * 200000 + children * 100000) * nights
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/1 function(s) affected, 1 edit(s)
+[INSERTED Elif-Branch] after:L7-L8 | in def extra_person_surcharge(adults, child_ages, nights) > for age in child_ages > else of `if age >= 12`
+    + elif age >= 6:
+    +     children += 1
+    • wraps unchanged statement(s): `children += 1`
+[INPUT SLICE] extra_person_surcharge: child_ages (via age, children)
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Fact:** The code change introduces a lower age boundary (`>= 6`) for children who incur a surcharge, wrapping the existing `children += 1` statement in an `elif` branch while leaving the final `else` implicit (or unstated) for younger ages.
+* **Hypothesis:** The intent is to update the pricing policy so that young children (under 6 years old) are exempt from the child surcharge, whereas children aged 6 to 11 still incur the standard child surcharge rate.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`adults`, `child_ages`, `nights`) | Before Code Output | After Code Output | Behavioral Difference |
+| :--- | :--- | :--- | :--- |
+| `(2, [3], 1)` | `100000` | `0` | Age 3 child is now free (previously charged 100,000). |
+| `(2, [8], 1)` | `100000` | `100000` | Age 8 child remains charged at the standard rate. |
+| `(2, [3, 9], 2)` | `400000` | `200000` | Age 3 child is free; age 9 child is charged. Total reduced. |
+
+---
+
+### Boundary Cases
+
+* **Age exactly 6 (`age == 6`):**
+  * *Observed Fact:* Evaluates to `True` for `age >= 6`, triggering the `elif` branch and incrementing `children`.
+* **Age exactly 5 (`age == 5`):**
+  * *Observed Fact:* Evaluates to `False` for `age >= 6`. Because there is no explicit `else` block for this condition, it falls through without incrementing `children`, effectively making it free.
+* **Age exactly 12 (`age == 12`):**
+  * *Observed Fact:* Evaluates to `True` for the initial `if age >= 12` check, incrementing `total_adults` regardless of the new `elif` branch.
+* **Zero Nights or Zero Adults/Children:**
+  * *Unknown / Untested:* Boundary conditions involving zero or negative inputs were not explicitly modified, though arithmetic behavior follows standard multiplication and `max(0, ...)` rules.
+
+---
+
+### Unchanged Behavior
+
+* **Adult Surcharge Calculation:** Adults (and minors aged 12 and older) still count toward `total_adults`, and any total count exceeding 2 still incurs the 200,000 rate per night.
+* **Base Adult Allowance:** The threshold of 2 included adults before extra adult surcharges apply remains unchanged (`max(0, total_adults - 2)`).
+* **Night Multiplier:** The final surcharge calculation continues to scale linearly by the number of `nights`.
+* **Teen/Adult Surcharge Rate:** Minors aged 12 and older continue to be counted as adults, maintaining their 200,000 per night impact on the surcharge.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

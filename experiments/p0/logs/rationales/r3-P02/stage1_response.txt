@@ -1,0 +1,33 @@
+### Inferred Intent
+* **Observed Code Facts:** The update modifies `early_checkin_rate` to return higher percentage surcharges (50% and 100% instead of a flat 50%) for check-in times occurring earlier in the day (specifically before 12:00 PM and before 6:00 AM). Documentation comments and inline code comments were also added. `early_checkin_fee` itself remains syntactically unchanged, but its output values will shift for early morning check-ins due to the updated rate helper.
+* **Hypotheses:** The business logic (referenced as `BR-10`) was updated to disincentivize or monetize very early morning arrivals more aggressively (charging up to a full night's rate for check-ins before 6:00 AM).
+* **Unknowns:** None.
+
+---
+
+### Behavior Contrast Table
+*Assuming a `nightly_rate` of $100 for concrete output examples.*
+
+| Input (`hour`, `minute`) | Minutes Since Midnight (`t`) | Before Behavior (`early_checkin_fee`) | After Behavior (`early_checkin_fee`) |
+| :--- | :--- | :--- | :--- |
+| `(14, 0)` | 840 | $0 | $0 |
+| `(12, 0)` | 720 | $30 | $30 |
+| `(9, 30)` | 570 | $50 | $50 |
+| `(6, 0)` | 360 | $50 | **$50** |
+| `(5, 59)` | 359 | $50 | **$100** |
+| `(0, 0)` | 0 | $50 | **$100** |
+
+---
+
+### Boundary Cases
+* **6:00 AM (`t = 360`):** Exactly on the new boundary. Continues to evaluate to the 50% tier.
+* **5:59 AM (`t = 359`):** Crosses below the new 6:00 AM threshold. Evaluates to the new 100% tier (previously fell into the generic `< 12:00 PM` 50% tier).
+* **12:00 PM (`t = 720`) & 2:00 PM (`t = 840`):** Existing boundaries remain unaffected.
+
+---
+
+### Unchanged Behavior
+* Check-ins at or after 2:00 PM (`t >= 840`) continue to return a 0% fee ($0).
+* Check-ins from 12:00 PM up to 2:00 PM continue to return a 30% fee.
+* Check-ins from 6:00 AM up to 12:00 PM continue to return a 50% fee.
+* The fee calculation formula (`nightly_rate * rate // 100`) and the handling of the `minute` parameter remain structurally identical.

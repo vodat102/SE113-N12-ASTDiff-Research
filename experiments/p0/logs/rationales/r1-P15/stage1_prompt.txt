@@ -1,0 +1,30 @@
+Review the change for valid_password. Summarize the inferred intent, a behavior contrast table with concrete inputs, boundary cases, and unchanged behavior.
+Distinguish observed code facts from hypotheses. Mark unknowns. Do not copy function bodies, source fragments or the diff into the answer. Do not write tests.
+
+### Before Code
+```python
+def valid_password(password):
+    n = len(password.strip())
+    return 8 <= n <= 64
+```
+
+### After Code
+```python
+import unicodedata
+
+
+def valid_password(password):
+    n = len(unicodedata.normalize("NFC", password))
+    return 8 <= n <= 64
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/1 function(s) affected, 2 edit(s)
+[MODIFIED Assign] after:L5 | in def valid_password(password)
+    - n = len(password.strip())
+    + n = len(unicodedata.normalize('NFC', password))
+    • attribute `password.strip` → `unicodedata.normalize`
+    • args: added `'NFC'`, `password` in `unicodedata.normalize('NFC', password)`
+[INSERTED Import] after:L1 | in <module>
+    + import unicodedata
+[INPUT SLICE] valid_password: password (via n)

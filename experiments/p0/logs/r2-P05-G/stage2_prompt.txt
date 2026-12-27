@@ -1,0 +1,57 @@
+Generate exactly three pytest cases after parameter expansion for validate_hourly.
+Use this import: from target import validate_hourly
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def validate_hourly(start_hour, hours):
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+The intent of the change is to add a temporal boundary constraint to the hourly validation logic, ensuring that the combined duration (`start_hour` + `hours`) does not exceed 24 (likely representing the end of a 24-hour day).
+
+---
+
+### Behavior Contrast Table
+
+| Input (`start_hour`, `hours`) | Before Behavior | After Behavior |
+| :--- | :--- | :--- |
+| `(20, 5)` | `True` | `False` |
+| `(6, 1)` | `True` | `True` |
+| `(22, 2)` | `True` | `False` |
+
+---
+
+### Boundary Cases
+* **Exact limit (`start_hour + hours == 24`)**: 
+  * Observed: Allowed in the *Before* code, but the *After* code uses a strict greater-than (`> 24`) check. Therefore, inputs where the sum equals 24 remain valid. (e.g., `start_hour = 20`, `hours = 4`).
+* **Exceeding limit (`start_hour + hours == 25`)**: 
+  * Observed: Allowed in the *Before* code, rejected (returns `False`) in the *After* code.
+* **Pre-existing boundaries**: 
+  * Observed: Inputs violating the original `start_hour` range (< 6 or > 22) or original `hours` range (< 1 or > 10) are still rejected upfront in both versions, regardless of their sum.
+
+---
+
+### Unchanged Behavior
+* Validations ensuring `start_hour` stays between 6 and 22 inclusive remain unchanged.
+* Validations ensuring `hours` stays between 1 and 10 inclusive remain unchanged.
+* Valid combinations of `start_hour` and `hours` whose sum is less than or equal to 24 continue to return `True`.
+
+---
+
+### Fact vs. Hypothesis
+
+* **Observed Code Facts:**
+  * A new conditional check was inserted verifying if `start_hour + hours` exceeds `24`.
+  * If the sum exceeds `24`, the function returns `False`.
+  * The existing checks for `start_hour` limits (6 to 22) and `hours` limits (1 to 10) are unmodified and execute before the new check.
+
+* **Hypotheses:**
+  * The number `24` represents the hour limit of a standard 24-hour day.
+
+* **Unknowns:**
+  * Whether time periods are allowed to cross over midnight into a subsequent day (domain requirements regarding day cycles are unknown from the code alone).

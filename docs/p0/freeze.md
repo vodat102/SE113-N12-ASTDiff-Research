@@ -155,8 +155,17 @@ Không có retry. API không trả số token suy luận. Môi trường: Python
 
 Ghi ngày giờ, model và phiên bản trả về, các lượt gọi/thử lại, token, chi phí, sai kích thước, lỗi và vị trí thiếu. Lưu log `[0/4] Network` kèm cách cô lập thực tế. Ghi hash kết quả và đường dẫn đến bảng do Đạt chấm. Không ghi đè hồ sơ đã ký.
 
+### Đợt chạy chính thức ngày 27/12/2026
+
+- Commit khóa `918dc8d` lên GitHub lúc 13:08:50, lượt gọi đầu tiên lúc 13:10:37, lượt cuối bắt đầu lúc 13:50:56 (UTC+7).
+- 315/315 vị trí và 45/45 rationale, mỗi vị trí có đúng một phản hồi thành công. Mọi phản hồi thành công có `finish_reason = STOP`, `model_version = gemini-3.5-flash-lite`. Đầu ra dài nhất 1.468 token.
+- 376 lượt gọi: 360 thành công, 16 lỗi (12 mất mạng, 4 lỗi 503), 13 lần thử lại. 220.215 token vào, 121.997 token ra. API không trả số token suy luận. Quy đổi 0,37 USD theo giá ở mục 1.
+- Cả 315 suite có đúng 3 case.
+- Kiểm độc lập: prompt dựng lại từ đầu vào đã khóa khớp `prompt_hash`, phản hồi khớp `response_hash`, tệp test khớp khối code trong phản hồi ở cả 315 vị trí. E/F/G dùng chung đúng rationale.
+- Chấm trên máy Đạt, `[0/4] Network: not reachable (offline)`. Chấm lại trên Linux, Python 3.14.6, không mạng: sáu tệp trong `experiments/p0/evaluation/` giống hệt khi bỏ qua khác biệt CRLF/LF.
+
 ## 9. Sai lệch sau khi khóa
 
 | Thời điểm | Phạm vi | Lý do | Quyết định |
 |---|---|---|---|
-| | | | |
+| 27/12/2026, khoảng 13:30 | 184 vị trí còn lại | Mất mạng sau 131 vị trí, chương trình tự dừng. 2 vị trí và 1 rationale bị lỗi kết nối, chưa có phản hồi | Chạy tiếp bằng `--resume` cùng cấu hình. Không vị trí nào đã có phản hồi bị sinh lại |

@@ -1,0 +1,53 @@
+Generate exactly three pytest cases after parameter expansion for calc_refund.
+Use this import: from target import calc_refund
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def round_vnd(x):
+    """HALF_UP to 1 VND."""
+    pass
+
+def refund_percent(hours_left):
+    pass
+
+def calc_refund(deposit_paid, hours_left):
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The function determining the refund percentage based on remaining hours (`refund_percent`) was modified. Specifically, the return value for the tier where remaining hours are at least 12 (but less than 24) was increased from `30` to `50`. Since `calc_refund` depends on `refund_percent`, this directly increases the refund calculation for that specific time window from 30% to 50% of the deposit paid.
+* **Hypotheses:** Business policy or cancellation rules have been updated to be more lenient, offering a higher partial refund (half the deposit instead of less than a third) for cancellations made between 12 and 24 hours prior.
+* **Unknowns:** *(None)*
+
+---
+
+### Behavior Contrast Table
+
+| Input (`hours_left`, `deposit_paid`) | Before Output (`calc_refund`) | After Output (`calc_refund`) |
+| :--- | :--- | :--- |
+| `15`, `1000` | `300` | `500` |
+| `12`, `2000` | `600` | `1000` |
+
+---
+
+### Boundary Cases
+
+* **`hours_left = 12` (Lower Bound of Modified Tier):** 
+  * *Before:* Returned a 30% refund.
+  * *After:* Returns a 50% refund.
+* **`hours_left = 23.999...` (Upper Bound of Modified Tier):** 
+  * *Before:* Returned a 30% refund.
+  * *After:* Returns a 50% refund.
+
+---
+
+### Unchanged Behavior
+
+* **High-tier cancellations (`hours_left >= 24`):** Continue to yield a 100% refund.
+* **Late cancellations (`hours_left < 12`):** Continue to yield a 0% refund.
+* **Rounding logic (`round_vnd`):** Continues to apply `ROUND_HALF_UP` quantization to whole VND integer values.
+* **Arithmetic handling:** Decimal multiplication and division sequences remain structurally identical.

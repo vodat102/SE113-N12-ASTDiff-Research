@@ -1,0 +1,43 @@
+Review the change for validate_nightly. Summarize the inferred intent, a behavior contrast table with concrete inputs, boundary cases, and unchanged behavior.
+Distinguish observed code facts from hypotheses. Mark unknowns. Do not copy function bodies, source fragments or the diff into the answer. Do not write tests.
+
+### Before Code
+```python
+from datetime import date
+
+
+def nights_between(check_in, check_out):
+    return (date.fromisoformat(check_out) - date.fromisoformat(check_in)).days
+
+
+def validate_nightly(check_in, check_out):
+    nights = nights_between(check_in, check_out)
+    if nights < 1 or nights > 28:
+        return False
+    return True
+```
+
+### After Code
+```python
+from datetime import date
+
+
+def nights_between(check_in, check_out):
+    return (date.fromisoformat(check_out) - date.fromisoformat(check_in)).days
+
+
+def validate_nightly(check_in, check_out):
+    """NIGHTLY stay: 1..30 nights (BR-03)."""
+    nights = nights_between(check_in, check_out)
+    if nights < 1 or nights > 30:
+        return False
+    return True
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/2 function(s) affected, 1 edit(s)
+[MODIFIED If-Condition] after:L11 | in def validate_nightly(check_in, check_out)
+    - if nights < 1 or nights > 28
+    + if nights < 1 or nights > 30
+    • constant 28 → 30 in `nights > 30`
+[INPUT SLICE] validate_nightly: check_in, check_out (via nights)

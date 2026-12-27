@@ -1,0 +1,14 @@
+{
+  "contrast": "D - B",
+  "metric": "DETECT",
+  "n_pairs": 15,
+  "runs": 3,
+  "mean_delta_pp": -2.2,
+  "ci95_pp": [
+    -15.6,
+    8.9
+  ],
+  "bootstrap": "cluster by pair, runs kept together",
+  "resamples": 10000,
+  "seed": 1203
+}

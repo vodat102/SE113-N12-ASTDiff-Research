@@ -1,0 +1,59 @@
+Generate exactly three pytest cases after parameter expansion for hourly_charge.
+Use this import: from target import hourly_charge
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def round_vnd(x):
+    """HALF_UP to 1 VND."""
+    return int(Decimal(x).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def hourly_ratio(hours):
+    if hours <= 3:
+        return 30
+    return min(100, 30 + 15 * (hours - 3))
+
+
+def hourly_charge(nightly_rate, hours):
+    return round_vnd(Decimal(nightly_rate) * hourly_ratio(hours) / 100)
+```
+
+### After Code
+```python
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def round_vnd(x):
+    """HALF_UP to 1 VND."""
+    return int(Decimal(x).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def hourly_ratio(hours):
+    # 1-3h: 30%; from hour 4: +10% per extra hour (4h=40%, ..., 10h=100%)
+    if hours <= 3:
+        return 30
+    return 30 + 10 * (hours - 3)
+
+
+def hourly_charge(nightly_rate, hours):
+    return round_vnd(Decimal(nightly_rate) * hourly_ratio(hours) / 100)
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/3 function(s) affected, 1 edit(s)
+[MODIFIED Return] after:L13 | in def hourly_ratio(hours)
+    - return min(100, 30 + 15 * (hours - 3))
+    + return 30 + 10 * (hours - 3)
+    • `min(100, 30 + 15 * (hours - 3))` → `30 + 10 * (hours - 3)`
+[INPUT SLICE] hourly_ratio: hours
+[CALLERS] hourly_ratio ← hourly_charge
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

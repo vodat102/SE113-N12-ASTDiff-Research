@@ -1,0 +1,44 @@
+Generate exactly three pytest cases after parameter expansion for guest_category.
+Use this import: from target import guest_category
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def age_at(dob, check_in):
+    pass
+
+def classify(age):
+    pass
+
+def guest_category(dob, check_in):
+    pass
+```
+
+### Behavior Rationale
+### 1. Inferred Intent
+*   **Observed Code Facts:** The change updates how `age_at` calculates a person's age. Previously, it only subtracted the birth year from the check-in year. Now, it includes a conditional check: if the month and day of the check-in date precede the month and day of the date of birth, the calculated age is reduced by 1. The classification thresholds ("INFANT", "CHILD", "ADULT") and the `guest_category` entrypoint remain structurally unchanged.
+*   **Hypothesis:** The intent is to fix an imprecise age calculation bug. The previous implementation overestimated ages for individuals whose birthdays had not yet occurred in the check-in year, which could lead to incorrect guest category classifications (e.g., classifying a 5-year-old whose birthday is tomorrow as a 6-year-old adult or child).
+
+### 2. Behavior Contrast Table
+
+| Input (DOB, Check-in) | Previous Output (`guest_category`) | New Output (`guest_category`) | Reason for Difference |
+| :--- | :--- | :--- | :--- |
+| `("2018-06-15", "2024-06-10")` | `"CHILD"` (Age calculated as 6) | `"INFANT"` (Age calculated as 5) | Birthday hasn't occurred yet in 2024; age drops from 6 to 5, crossing the `< 6` threshold. |
+| `("2012-05-20", "2024-05-15")` | `"ADULT"` (Age calculated as 12) | `"CHILD"` (Age calculated as 11) | Birthday hasn't occurred yet in 2024; age drops from 12 to 11, crossing the `< 12` threshold. |
+| `("2018-06-15", "2024-06-15")` | `"CHILD"` (Age calculated as 6) | `"CHILD"` (Age calculated as 6) | Exact birthday match; no age reduction applied. |
+| `("2018-06-15", "2024-06-20")` | `"CHILD"` (Age calculated as 6) | `"CHILD"` (Age calculated as 6) | Birthday has already passed in 2024; no age reduction applied. |
+
+### 3. Boundary Cases
+
+*   **Exact Birthday:** Check-in month/day matches the DOB month/day. The condition evaluates to false, and the raw year difference is preserved.
+*   **Day Before Birthday:** Check-in is one calendar day prior to the anniversary of the DOB in the check-in year. The month/day comparison triggers, decrementing the age by 1.
+*   **Leap Year / End of Month (Unknowns):** *Unknown* how dates involving leap years (e.g., February 29th) behave under tuple comparison for month/day, as explicit handling for edge-case calendar days is not visible in the code facts.
+
+### 4. Unchanged Behavior
+
+*   The category labels (`"INFANT"`, `"CHILD"`, `"ADULT"`) returned by `classify` remain identical.
+*   The boundary thresholds for classification (`< 6` for infants, `< 12` for children, and all other ages for adults) are unchanged.
+*   Inputs where the check-in date is on or after the birthday in the check-in year produce the exact same results as before.
+*   The function signature and entrypoint (`guest_category(dob, check_in)`) remain fully backward-compatible in terms of parameters and return types.

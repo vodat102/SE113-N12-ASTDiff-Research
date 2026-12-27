@@ -1,0 +1,68 @@
+Generate exactly three pytest cases after parameter expansion for hourly_charge.
+Use this import: from target import hourly_charge
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def round_vnd(x):
+    """HALF_UP to 1 VND."""
+    pass
+
+def hourly_ratio(hours):
+    pass
+
+def hourly_charge(nightly_rate, hours):
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The scaling factor applied to extra hours beyond the first 3 hours in `hourly_ratio` was reduced from 15 to 10 per hour. Additionally, the upper bound constraint (`min(100, ...)`) was removed.
+* **Hypotheses:** The pricing model for extra hours was recalibrated to grow more slowly (10% per hour instead of 15%), and the maximum cap of 100% was intentionally removed or handled elsewhere (or perhaps the business logic now expects ratios to exceed 100% for very large hour inputs).
+* **Unknowns:** Whether values of `hours` exceeding 10 hours are expected to yield ratios strictly greater than 100%, and whether downstream systems handle ratio outputs > 100%.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`hours`) | Before Ratio | After Ratio | Effect on `hourly_charge` (assuming Nightly Rate = 10,000) |
+| :--- | :--- | :--- | :--- |
+| **3** | 30 | 30 | Unchanged (3,000) |
+| **4** | 45 | 40 | Decreased (from 4,500 to 4,000) |
+| **7** | 90 | 70 | Decreased (from 9,000 to 7,000) |
+| **8** | 100 | 80 | Decreased (from 10,000 to 8,000) |
+| **10** | 100 | 100 | Unchanged (10,000) |
+| **11** | 100 | 110 | Increased / Capped behavior removed (from 10,000 to 11,000) |
+
+---
+
+### Boundary Cases
+
+* **`hours = 3` (Lower Threshold Boundary):** 
+  * *Before:* Returns 30.
+  * *After:* Returns 30. (Unchanged)
+* **`hours = 4` (First Extra Hour Boundary):** 
+  * *Before:* Returns 45 (30 + 15 * 1).
+  * *After:* Returns 40 (30 + 10 * 1).
+* **`hours = 8` (Previous Saturation Boundary):** 
+  * *Before:* Returns 100, hitting the maximum cap (`min(100, ...)`).
+  * *After:* Returns 80 (30 + 10 * 5), continuing linear growth without a cap.
+* **`hours = 10` (New Saturation/Parity Boundary):** 
+  * *Before:* Returns 100 (capped).
+  * *After:* Returns 100 (30 + 10 * 7), temporarily matching the old behavior at this specific point.
+* **`hours > 10` (Post-Parity Boundary):** 
+  * *Before:* Strictly capped at 100.
+  * *After:* Exceeds 100 (e.g., `hours = 11` yields 110).
+
+---
+
+### Unchanged Behavior
+* Inputs where `hours <= 3` produce identical percentage ratios (30) and identical final charges.
+* The rounding logic (`round_vnd` using `ROUND_HALF_UP`) and base calculation structure within ` hourly_charge` remain completely untouched.
+* The dependence on `nightly_rate` behaves proportionally identical for any given ratio output.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

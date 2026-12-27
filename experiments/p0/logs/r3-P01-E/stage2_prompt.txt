@@ -1,0 +1,89 @@
+Generate exactly three pytest cases after parameter expansion for late_checkout_fee.
+Use this import: from target import late_checkout_fee
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def late_checkout_rate(hour, minute=0):
+    t = hour * 60 + minute
+    if t < 12 * 60:
+        return 0
+    elif t <= 15 * 60:
+        return 30
+    elif t <= 18 * 60:
+        return 50
+    return 100
+
+
+def late_checkout_fee(nightly_rate, hour, minute=0):
+    return nightly_rate * late_checkout_rate(hour, minute) // 100
+```
+
+### After Code
+```python
+def late_checkout_rate(hour, minute=0):
+    t = hour * 60 + minute
+    if t <= 12 * 60:
+        return 0
+    elif t <= 15 * 60:
+        return 30
+    elif t <= 18 * 60:
+        return 50
+    return 100
+
+
+def late_checkout_fee(nightly_rate, hour, minute=0):
+    return nightly_rate * late_checkout_rate(hour, minute) // 100
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/2 function(s) affected, 1 edit(s)
+[MODIFIED If-Condition] after:L3 | in def late_checkout_rate(hour, minute=0)
+    - if t < 12 * 60
+    + if t <= 12 * 60
+    • operator `<` → `<=` in `t <= 12 * 60`
+[INPUT SLICE] late_checkout_rate: hour, minute (via t)
+[CALLERS] late_checkout_rate ← late_checkout_fee
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The comparison operator for the earliest time threshold in `late_checkout_rate` was changed from strict less-than (`<`) to less-than-or-equal (`<=`) against 12:00 (represented as `12 * 60` minutes).
+* **Hypothesis:** The intent is to include the exact hour of 12:00 within the zero-fee tier, whereas previously, any checkout time at or after 12:00 (even exactly 12:00) would immediately trigger the next fee tier.
+
+---
+
+### Behavior Contrast Table
+
+| Nightly Rate | Hour | Minute | Before Behavior (Fee) | After Behavior (Fee) |
+| :--- | :--- | :--- | :--- | :--- |
+| 200 | 12 | 0 | 60 (rate = 30) | 0 (rate = 0) |
+| 200 | 11 | 59 | 0 (rate = 0) | 0 (rate = 0) |
+| 200 | 12 | 1 | 60 (rate = 30) | 60 (rate = 30) |
+
+---
+
+### Boundary Cases
+* **Exact Threshold (12:00 / 720 minutes):** 
+  * *Before:* Evaluated as greater than 12:00, falling into the second tier (rate = 30).
+  * *After:* Evaluated as less than or equal to 12:00, falling into the zero-fee tier (rate = 0).
+* **Minute-before Threshold (11:59 / 719 minutes):** Unchanged; both before and after treat this as belonging to the zero-fee tier.
+* **Minute-after Threshold (12:01 / 721 minutes):** Unchanged; both before and after treat this as belonging to the second tier (rate = 30).
+
+---
+
+### Unchanged Behavior
+* All checkout times strictly less than 12:00 continue to yield a rate of 0 and a fee of 0.
+* All checkout times strictly greater than 12:00 and up to 15:00 continue to yield a rate of 30.
+* All tiers above 15:00 (up to 18:00 yielding 50, and beyond 18:00 yielding 100) are entirely unaffected by this change.
+* The fee calculation logic (multiplying the nightly rate by the percentage rate and performing integer division by 100) remains structurally unchanged.
+
+---
+
+### Unknowns
+* **Unknown:** Whether business requirements explicitly dictate that a checkout at exactly 12:00 should be free, or if the change corrects a reported bug where guests checking out precisely at noon were incorrectly billed the tier-one fee.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

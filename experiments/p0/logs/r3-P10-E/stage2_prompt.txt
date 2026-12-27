@@ -1,0 +1,90 @@
+Generate exactly three pytest cases after parameter expansion for is_available.
+Use this import: from target import is_available
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def is_available(supply, bookings, req_start, req_end):
+    overlapping = 0
+    for (s, e) in bookings:
+        if s < req_end and req_start < e:
+            overlapping += 1
+    return overlapping + 1 <= supply
+```
+
+### After Code
+```python
+def is_available(supply, bookings, req_start, req_end):
+    """True if every night in [req_start, req_end) still has a free unit."""
+    for night in range(req_start, req_end):
+        demand = 0
+        for (s, e) in bookings:
+            if s <= night < e:
+                demand += 1
+        if demand + 1 > supply:
+            return False
+    return True
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/1 function(s) affected, 5 edit(s)
+[DELETED Assign] before:L2 | in def is_available(supply, bookings, req_start, req_end)
+    - overlapping = 0
+[DELETED Loop] before:L3-L5 | in def is_available(supply, bookings, req_start, req_end)
+    - for s, e in bookings:
+    -     if s < req_end and req_start < e:
+    -         overlapping += 1
+[DELETED Return] before:L6 | in def is_available(supply, bookings, req_start, req_end)
+    - return overlapping + 1 <= supply
+[INSERTED Loop] after:L3-L9 | in def is_available(supply, bookings, req_start, req_end)
+    + for night in range(req_start, req_end):
+    +     demand = 0
+    +     for s, e in bookings:
+    +         if s <= night < e:
+    +             demand += 1
+    +     if demand + 1 > supply:
+    +         return False
+[INSERTED Return] after:L10 | in def is_available(supply, bookings, req_start, req_end)
+    + return True
+[INPUT SLICE] is_available: bookings, req_start, req_end, supply (via demand, e, night, s)
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Fact:** The implementation was changed from checking for any overlapping intervals between an entire requested range and existing bookings, to iterating through each individual integer time unit (night) within the requested range.
+* **Hypothesis:** The intent is to fix an overcounting or undercounting bug present in the interval-overlap approach. Previously, the code counted *any* booking that merely overlapped the requested range, regardless of whether those bookings conflicted on the exact same nights. The new implementation ensures that availability is validated granularly per night, allowing multiple bookings to overlap different parts of the request range without incorrectly rejecting a request if capacity (`supply`) is never simultaneously exceeded on any single night.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`supply`, `bookings`, `req_start`, `req_end`) | Before Behavior (Output & Rationale) | After Behavior (Output & Rationale) |
+| :--- | :--- | :--- |
+| `supply = 1`,<br>`bookings = [(1, 3)]`,<br>`req_start = 3`,<br>`req_end = 5` | **`True`**<br>(Observed: The booking `[1, 3)` and request `[3, 5)` do not overlap numerically because $1 < 5$ and $3 < 3$ is false. Thus `overlapping = 0`, `0 + 1 <= 1` is true.) | **`True`**<br>(Observed: Nights 3 and 4 are checked individually. Neither night falls within `[1, 3)`, so demand is 0 for both, well within supply.) |
+| `supply = 1`,<br>`bookings = [(1, 4)]`,<br>`req_start = 2`,<br>`req_end = 3` | **`False`**<br>(Observed: Booking overlaps request range. `overlapping = 1`, `1 + 1 <= 1` is false.) | **`False`**<br>(Observed: Night 2 falls inside the booking interval `[1, 4)`, resulting in a demand of 1. Total demand + 1 = 2 > supply, triggering a `False` return.) |
+| `supply = 1`,<br>`bookings = [(1, 3), (3, 5)]`,<br>`req_start = 2`,<br>`req_end = 4` | **`False`**<br>(Observed: Both bookings overlap the requested range, yielding `overlapping = 2`, `2 + 1 <= 1` is false.) | **`True`**<br>(Observed: Night 2 overlaps only the first booking (demand 1); Night 3 overlaps only the second booking (demand 1). Neither night exceeds a demand of 1, so supply is never breached.) |
+
+---
+
+### Boundary Cases
+
+* **Zero-length request range (`req_start == req_end`):**
+  * *Observed Fact:* The `range(req_start, req_end)` yields an empty sequence. 
+  * *Behavior:* The loop does not execute, and the function immediately returns `True`.
+* **Bookings that touch boundaries (Half-open intervals):**
+  * *Observed Fact:* Bookings use a half-open structure where the end time is exclusive.
+  * *Behavior:* A booking ending at time $T$ does not conflict with a request starting at time $T$. The updated code explicitly checks `s <= night < e`, aligning with this half-open interval logic on a per-night basis.
+* **Exact capacity match (`demand + 1 == supply`):**
+  * *Observed Fact:* The loop condition checks `demand + 1 > supply`.
+  * *Behavior:* If the concurrent demand on a night exactly equals the available supply minus one (leaving room for the new request), the function allows it to pass that night and continue checking.
+
+---
+
+### Unchanged Behavior
+* **Function Signature:** The function name, parameter list (`supply`, `bookings`, `req_start`, `req_end`), and the return type (`bool`) remain completely identical.
+* **Basic Return Logic:** Both versions ultimately return a boolean value representing whether the requested resource can accommodate one additional unit of demand across the evaluated scope.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

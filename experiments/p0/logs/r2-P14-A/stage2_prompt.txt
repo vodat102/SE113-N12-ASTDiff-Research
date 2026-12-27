@@ -1,0 +1,35 @@
+Generate exactly three pytest cases after parameter expansion for can_transition.
+Use this import: from target import can_transition
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Code
+```python
+# BR-65: room state machine. RESERVED must be unassigned before maintenance.
+ALLOWED = {
+    "AVAILABLE": {"RESERVED", "OCCUPIED", "OUT_OF_SERVICE"},
+    "RESERVED": {"AVAILABLE", "OCCUPIED"},
+    "OCCUPIED": {"CLEANING"},
+    "CLEANING": {"AVAILABLE", "OUT_OF_SERVICE"},
+    "OUT_OF_SERVICE": {"AVAILABLE"},
+}
+
+
+class IllegalStateTransition(Exception):
+    pass
+
+
+def can_transition(src, dst):
+    return dst in ALLOWED.get(src, set())
+
+
+def transition(src, dst):
+    if not can_transition(src, dst):
+        raise IllegalStateTransition(f"{src} -> {dst}")
+    return dst
+```
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.
