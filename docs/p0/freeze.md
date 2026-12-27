@@ -1,27 +1,27 @@
 # Biên bản khóa thiết kế P0 • r2 • 27/12/2026
 
-**CHƯA KHÓA • Chỉ ghép nhánh và kiểm tra ngoại tuyến.** Bản r2 thay r1. Không lấy mã nền làm SHA chạy thật, không ký thay thành viên. Mọi hash trong bảng ở mục 5 tính theo LF.
+**ĐÃ KHÓA ngày 27/12/2026, trước lần gọi API chính thức đầu tiên.** Bản r2 thay r1. Mọi thay đổi sau dòng này ghi ở mục 9. Mọi hash trong bảng ở mục 5 tính theo LF.
 
 ## 1. Kiểm trước khi gọi API
 
 Mốc nền TV3 lúc 15:23 ngày 26/12/2026 là `29bbdf16e78402d58318b9b5cd33f1f65aa1e2cb` trên main của vodat102/SE113-N12-ASTDiff-Research. TV3 báo 19/19 test ở mốc này. r2 thay đầu vào, mã trích xuất, chấm và chạy. Chỉ dùng hash r2 bên dưới. Mã nền không phải commit của bản ghép.
 
-- [ ] SHA đầy đủ của commit chứa code, dữ liệu, prompt và protocol đã ghép — chờ Diễn ghi từ `git rev-parse HEAD`. Ghi SHA vào commit biên bản kế tiếp để tránh tự tham chiếu.
-- [ ] Chạy `python docs/p0/check_freeze.py` trên repo đầy đủ và lưu log 22/22 và 3/3 tài liệu. So sánh lại khi có thay đổi.
-- [ ] Model đề xuất cho r2 là `gemini-3.5-flash-lite`, `thinking_level=minimal`. Xác nhận ID thực tế và quyền của tài khoản. Cấm đổi model ngầm. [Model](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite) · [thinking](https://ai.google.dev/gemini-api/docs/thinking)
-- [ ] Giá tham khảo Standard trả phí ngày 27/12/2026 là 0,30 USD / 1 triệu token vào và 2,50 USD / 1 triệu token ra gồm suy luận. Ghi ngày chạy, gói và giá áp dụng thực tế theo [bảng Google](https://ai.google.dev/gemini-api/docs/pricing). Chưa có chi phí chạy thật.
-- [ ] Diễn ghi tài khoản dự án ở dạng không nhạy cảm, người và giờ kiểm quota. Dự trù 360 lượt nếu đủ mọi vị trí, cộng dự phòng retry. Kiểm cả giới hạn tốc độ và token.
-- [ ] Người chạy chạy lại 68 test và dry-run 315/315, Stage 1 là 45 và dùng lại 90 lần. Lưu log cùng Python, pytest, google-genai và hệ điều hành trên máy chạy.
-- [ ] Đạt ghi phương án cô lập theo [evaluation_env.md](evaluation_env.md), Python và pytest môi trường chấm, kiểm trước bằng dữ liệu thử. Ghi log chính thức riêng sau chạy.
-- [ ] Vy duyệt prompt P03 r2, kiểm lộ dữ liệu và chốt phương án rà lỗi trước khi thấy kết quả.
-- [ ] Bốn người xác nhận cùng SHA và tham số. Ghi giờ theo UTC+7.
+- [x] Commit mã, dữ liệu, prompt và protocol: `1a2a6c4d149257d2078d20b4517df3560ef8f7e8`, nhánh `p0-tv4`.
+- [x] `python docs/p0/check_freeze.py` trên commit trên, máy Windows của Đạt, 27/12/2026: 22/22 tệp kỹ thuật và 3/3 tài liệu.
+- [x] Model `gemini-3.5-flash-lite`, `thinking_level=minimal`. API trả về `model_version = gemini-3.5-flash-lite` ở cả 4 lượt chạy thử. Cấm đổi model ngầm. [Model](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite) · [thinking](https://ai.google.dev/gemini-api/docs/thinking)
+- [x] Gói miễn phí, nên chi phí thực trả dự kiến là 0. Giá tham khảo để quy đổi: 0,30 USD / 1 triệu token vào và 2,50 USD / 1 triệu token ra gồm suy luận (Standard trả phí, 27/12/2026, [bảng Google](https://ai.google.dev/gemini-api/docs/pricing)).
+- [x] Đạt chạy thay Diễn theo thống nhất trong nhóm, dùng project riêng trên Google AI Studio. Quota Đạt xem lúc 12:13 ngày 27/12/2026: 15 lượt/phút, 500 lượt/ngày, 250K token/phút. Cần 360 lượt cộng retry; đã dùng 4 lượt chạy thử.
+- [x] Trên máy chạy, cùng commit, 27/12/2026: `68 passed`; dry-run `generated=315 failed=0`, `stage1_calls=45 stage1_reused=90 stage1_failed=0`. Python 3.14.7, pytest 9.2.0, google-genai 3.6.1, Windows 11 (10.0.26300).
+- [x] Chấm trên máy Đạt với mạng đã ngắt (cách 2 của [evaluation_env.md](evaluation_env.md)), trong bản clone riêng, cửa sổ không có API key. Python 3.14.7, pytest 9.2.0. Tập chấm bằng 315 suite giả ngày 27/12/2026: `[0/4] Network: not reachable (offline)`, `slots=315 NEUTRAL=315`, 22 test của TV3 đạt. Log chính thức ghi riêng sau chạy.
+- [x] Vy đồng ý prompt r2, rubric và giữ mã BR trong chú thích nguồn (Đạt chuyển lời).
+- [x] Bốn người đồng ý với commit `1a2a6c4`. Xác nhận của An, Vy và Diễn do Đạt chuyển lời lúc 13:03 ngày 27/12/2026 (UTC+7); tin nhắn gốc nhóm tự lưu.
 
 | Người | Phạm vi duyệt | Xác nhận và thời điểm |
 |---|---|---|
-| An Thùy | Protocol, chỉ số, ranh giới pilot và P0 | Chờ xác nhận |
-| Vy | Prompt hiển thị, rubric, mẫu rà lỗi | Chờ xác nhận |
-| Đạt | Đầu vào, chấm, cô lập, thống kê | Chờ xác nhận |
-| Diễn | Nhánh ghép, model, quota và kiểm thử | Chờ xác nhận |
+| An Thùy | Protocol, chỉ số, ranh giới pilot và P0 | Đồng ý. Đạt chuyển lời, 27/12/2026 13:03 |
+| Vy | Prompt hiển thị, rubric, mẫu rà lỗi | Đồng ý. Đạt chuyển lời, 27/12/2026 13:03 |
+| Đạt | Đầu vào, chấm, cô lập, thống kê | Đồng ý, 27/12/2026 13:03 |
+| Diễn | Nhánh ghép, model, quota và kiểm thử | Đồng ý, giao Đạt chạy thay. Đạt chuyển lời, 27/12/2026 13:03 |
 
 ## 2. Thiết kế
 
@@ -106,9 +106,9 @@ Ngoài 22 tệp kỹ thuật, đối chiếu ba tài liệu sau theo LF.
 |---|---|---|
 | Bỏ dòng `### ΔAST <mã cặp>` khỏi `delta_ast` của P0 | Mã cặp mô tả nội dung thay đổi, chỉ lộ ở D, E và Stage 1 | Đạt và An đồng ý, 26/12/2026 |
 | Bỏ câu "If a change is described…" khỏi `test_base.txt` | Dễ kích hoạt ở C–G hơn B, không có trong khung prompt của protocol | Đạt và An đồng ý, 26/12/2026 |
-| P0 tính `pytest.raises` không được thỏa trên Before ("DID NOT RAISE") là một check fail, nên có thể là hit. Protocol gốc chỉ nêu assertion | Before chạy xong nhưng không ném ngoại lệ như test mong đợi, nên test phân biệt được hai bản. Ngoại lệ khác trên Before vẫn là lỗi runtime | Đã đưa vào protocol §6 trước kết quả. Chờ nhóm ký |
-| Khóa thinking level `minimal`, vá quy tắc chạy của `run_p0.py` | Tránh ghi đè, trộn cấu hình, sinh lại mẫu | Chờ nhóm duyệt |
-| Thêm giãn nhịp gọi API trong `run_p0.py` | Gói miễn phí giới hạn 15 lượt/phút, gọi liên tục dễ gặp lỗi 429 và dừng giữa chừng | Đạt, 27/12/2026. Chờ nhóm duyệt |
+| P0 tính `pytest.raises` không được thỏa trên Before ("DID NOT RAISE") là một check fail, nên có thể là hit. Protocol gốc chỉ nêu assertion | Before chạy xong nhưng không ném ngoại lệ như test mong đợi, nên test phân biệt được hai bản. Ngoại lệ khác trên Before vẫn là lỗi runtime | Đã đưa vào protocol §6. Nhóm đồng ý, 27/12/2026, trước kết quả |
+| Khóa thinking level `minimal`, vá quy tắc chạy của `run_p0.py` | Tránh ghi đè, trộn cấu hình, sinh lại mẫu | Nhóm đồng ý, 27/12/2026 |
+| Thêm giãn nhịp gọi API trong `run_p0.py` | Gói miễn phí giới hạn 15 lượt/phút, gọi liên tục dễ gặp lỗi 429 và dừng giữa chừng | Nhóm đồng ý, 27/12/2026 |
 
 Nhãn pilot giữ nguyên theo cách chấm cũ.
 
@@ -137,6 +137,19 @@ out_root       : experiments/p0/_dry_run
     Arm F: n=45 min=1009 mean=1098.8 max=1182
     Arm G: n=45 min= 749 mean= 838.8 max= 922
 ```
+
+### Chạy thử API ngày 27/12/2026 (không tính vào P0)
+
+3 vị trí đầu của lịch (r1-P14-E, B, D) và 1 rationale, ghi ở thư mục riêng ngoài Git, chạy trên commit `ebe51ea`. Commit `1a2a6c4` chỉ thêm giãn nhịp gọi, không đổi prompt hay cấu hình model. Prompt không bị sửa sau khi xem kết quả. Các vị trí này được sinh lại trong đợt chính thức.
+
+| Lượt gọi | finish_reason | Token vào | Token ra | Thời gian (ms) |
+|---|---|---:|---:|---:|
+| Stage 1, r1-P14 | STOP | 615 | 541 | 3128 |
+| r1-P14-E | STOP | 1212 | 294 | 2413 |
+| r1-P14-B | STOP | 474 | 289 | 1662 |
+| r1-P14-D | STOP | 665 | 296 | 1452 |
+
+Không có retry. API không trả số token suy luận. Môi trường: Python 3.14.7, pytest 9.2.0, google-genai 3.6.1, Windows 11 (10.0.26300).
 
 ## 8. Bằng chứng bổ sung sau chạy
 
