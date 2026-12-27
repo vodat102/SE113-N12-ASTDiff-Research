@@ -6,8 +6,9 @@ Before and the After version of its pair (same harness as drift_eval.py) and the
 two runs are matched by pytest nodeid (parametrized cases are separate nodeids).
 
 Test level (per_test.csv)
-  strict_hit = 1  iff the same nodeid FAILS WITH AN ASSERTION on Before and PASSES
-                  on After. A runtime error on Before followed by a pass on After
+  strict_hit = 1  iff the same nodeid FAILS A CHECK on Before and PASSES on After.
+                  A failed check is an AssertionError or an unmet pytest.raises
+                  expectation (the code ran but "DID NOT RAISE"). A runtime error on Before followed by a pass on After
                   is recorded as reason "error->pass", not as a hit.
 
 Suite level (per_suite.csv), first matching rule wins
@@ -126,8 +127,8 @@ def evaluate_slot(slot, tests_root, pairs_root, failed):
                            n_strict_hits=0, n_functions="NA", n_cases_after="NA", size_ok="NA",
                            smell_count="NA", smelly_functions="NA", parse_ok="NA"), []
     pdir = os.path.join(pairs_root, pair)
-    rb = run_version(os.path.join(pdir, "before.py"), [path], pair)
-    ra = run_version(os.path.join(pdir, "after.py"), [path], pair)
+    rb = run_version(os.path.join(pdir, "before.py"), [path], pair, missing_raise_is_fail=True)
+    ra = run_version(os.path.join(pdir, "after.py"), [path], pair, missing_raise_is_fail=True)
     outcome, reason, any_hit, hits, per_test = classify_suite(rb, ra)
     n_cases = len(ra) if not any(k in SPECIAL for k in ra) and \
         not any(v == "collect_error" for v in ra.values()) else "NA"

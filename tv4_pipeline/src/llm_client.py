@@ -1,9 +1,11 @@
 """LLM Client wrapper for Gemini API with retry, timeout, and token tracking."""
+from datetime import datetime, timezone
+import hashlib
 import os
 import re
 import sys
 import time
-from typing import Dict, Any, Optional
+from typing import Dict, Any, List, Optional, Sequence
 
 try:
     from google import genai
@@ -11,6 +13,106 @@ try:
 except ImportError:
     genai = None
     types = None
+
+PILOT_DEFAULT_MODEL = "gemini-3.8-flash"
+P0_DRY_RUN_REFERENCE_MODEL = "gemini-3.5-flash-lite"
+P0_DEFAULT_TEMPERATURE = 0.0
+P0_DEFAULT_THINKING_LEVEL = "minimal"
+P0_DEFAULT_TIMEOUT_S = 60
+P0_DEFAULT_MAX_ATTEMPTS = 4
+P0_DEFAULT_BACKOFF_SCHEDULE = (5, 15, 30, 60)
+P0_STAGE_MAX_OUTPUT_TOKENS = {
+    "stage1_rationale": 2048,
+    "stage2_test": 2048,
+}
+RETRYABLE_ERROR_TOKENS = (
+    "429",
+    "resource_exhausted",
+    "rate limit",
+    "500",
+    "502",
+    "503",
+    "504",
+    "internal",
+    "unavailable",
+    "deadline_exceeded",
+    "timeout",
+    "timed out",
+    "connection",
+    "temporarily",
+)
+NON_RETRYABLE_ERROR_TOKENS = (
+    "400",
+    "invalid_argument",
+    "401",
+    "unauthenticated",
+    "403",
+    "permission_denied",
+    "404",
+    "not_found",
+    "api_key",
+)
+
+
+def sha256_text(text: str) -> str:
+    """Return SHA-256 hex digest of UTF-8 text."""
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def utc_now_iso() -> str:
+    """Return current UTC timestamp in ISO-8601 format."""
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def resolve_p0_live_model(model: Optional[str] = None) -> str:
+    """Resolve explicit model for P0 --live mode; forbid implicit fallbacks."""
+    selected = (model or os.environ.get("GEMINI_MODEL") or "").strip()
+    if not selected:
+        raise ValueError(
+            "P0 --live mode requires an explicit --model or GEMINI_MODEL environment variable "
+            "(no implicit fallback to gemini-3.8-flash or mock)."
+        )
+    return selected
+
+
+def is_retryable_error(error_msg: str) -> bool:
+    """Determine whether an API error should be retried."""
+    err_lower = error_msg.lower()
+    if any(tok in err_lower for tok in RETRYABLE_ERROR_TOKENS):
+        return True
+    if any(tok in err_lower for tok in NON_RETRYABLE_ERROR_TOKENS):
+        return False
+    return True
+
+
+def classify_api_error(exc: Exception) -> str:
+    """Classify an exception raised by the SDK for the P0 retry / resume / abort policy.
+
+    transient    retry now; a later --resume may try again
+    quota        HTTP 429; retried like transient, but the run stops when retries are exhausted
+    quota_daily  daily quota used up; waiting seconds cannot help, stop at once
+    config       bad key, model or request; every slot would fail the same way, stop at once
+    """
+    msg = str(exc).lower()
+    code = getattr(exc, "code", None)
+    is_429 = code == 429 if isinstance(code, int) else any(
+        t in msg for t in ("429", "resource_exhausted", "rate limit")
+    )
+    if is_429:
+        compact = re.sub(r"[\s_-]+", "", msg)
+        return "quota_daily" if "perday" in compact else "quota"
+    if isinstance(code, int):
+        return "config" if 400 <= code < 500 and code != 408 else "transient"
+    return "transient" if is_retryable_error(str(exc)) else "config"
+
+
+def _finish_reason(response: Any) -> Optional[str]:
+    """Return the finish reason of the first candidate as a plain name (STOP, MAX_TOKENS, ...)."""
+    candidates = getattr(response, "candidates", None) or []
+    reason = getattr(candidates[0], "finish_reason", None) if candidates else None
+    if reason is None:
+        return None
+    return str(getattr(reason, "name", None) or reason)
 
 
 def get_api_key() -> Optional[str]:
@@ -571,11 +673,241 @@ def call_llm(
     )
 
 
-def extract_code_block(text: str) -> str:
-    """Extract Python code enclosed in ```python ... ``` block, or fallback to clean code."""
-    pattern = r"```(?:python)?\s*\n(.*?)\n```"
-    match = re.search(pattern, text, re.DOTALL)
+def extract_code_block(text: str, strict: bool = False) -> str:
+    """Extract Python code enclosed in ```python ... ``` block.
+
+    When strict=False (pilot compatibility), falls back to stripped text.
+    When strict=True (P0 mode), raises ValueError if no non-empty fenced code block exists.
+    """
+    pattern = r"```(?:python)?[ \t]*\r?\n(.*?)\r?\n?```"
+    match = re.search(pattern, text or "", re.DOTALL)
     if match:
-        return match.group(1).strip()
-    # If no markdown block is found, strip whitespace
-    return text.strip()
+        code = match.group(1).strip()
+        if code:
+            return code
+        if strict:
+            raise ValueError("Python code block in LLM response is empty.")
+        return ""
+    if strict:
+        raise ValueError("Missing Python fenced code block (```python ... ```) in LLM response.")
+    return (text or "").strip()
+
+
+def call_llm_p0(
+    prompt: str,
+    stage: str,
+    *,
+    model: Optional[str] = None,
+    temperature: float = P0_DEFAULT_TEMPERATURE,
+    max_output_tokens: Optional[int] = None,
+    thinking_level: Optional[str] = P0_DEFAULT_THINKING_LEVEL,
+    timeout: int = P0_DEFAULT_TIMEOUT_S,
+    max_attempts: int = P0_DEFAULT_MAX_ATTEMPTS,
+    backoff_schedule: Sequence[int] = P0_DEFAULT_BACKOFF_SCHEDULE,
+    system_instruction: Optional[str] = None,
+    mock: bool = False,
+    entry_function: str = "target_func",
+    mock_responder: Optional[Any] = None,
+    client_factory: Optional[Any] = None,
+    sleep_fn: Any = time.sleep,
+) -> Dict[str, Any]:
+    """Call Gemini API (or explicit offline mock) for P0 with per-attempt metadata.
+
+    Returns dict with keys: ok, text, model, stage, attempts, error, error_class.
+    error_class is None on success, one of classify_api_error()'s classes, or "response"
+    when the model answered but the answer is unusable (truncated, blocked, still empty after
+    the retries). A "response" failure is a result of the experiment and is never re-sampled.
+    In live mode (mock=False), raises ValueError immediately if model or API key is missing.
+    """
+    if stage not in P0_STAGE_MAX_OUTPUT_TOKENS:
+        raise ValueError(f"Invalid P0 stage {stage!r}; expected one of {tuple(P0_STAGE_MAX_OUTPUT_TOKENS)}")
+    if max_attempts < 1:
+        raise ValueError("max_attempts must be >= 1")
+
+    resolved_max_tokens = (
+        max_output_tokens if max_output_tokens is not None else P0_STAGE_MAX_OUTPUT_TOKENS[stage]
+    )
+    prompt_hash = sha256_text(prompt)
+
+    if mock:
+        selected_model = (model or P0_DRY_RUN_REFERENCE_MODEL).strip()
+        started_at = utc_now_iso()
+        t0 = time.monotonic()
+        if mock_responder is not None:
+            response_text = mock_responder(prompt, stage)
+        elif stage == "stage1_rationale":
+            response_text = (
+                f"### Inferred Intent (Dry-Run)\n"
+                f"Placeholder rationale for `{entry_function}` (prompt_hash={prompt_hash[:12]}).\n\n"
+                f"### Behavior Contrast\n"
+                f"| Input | Before (inferred) | After |\n|---|---|---|\n"
+                f"| dry_run_input | placeholder_before | placeholder_after |\n\n"
+                f"### Boundary Cases\n- Dry-run boundary placeholder.\n\n"
+                f"### Unchanged Behavior\n- Dry-run unchanged placeholder.\n"
+            )
+        else:
+            response_text = (
+                "```python\n"
+                f"from target import {entry_function}\n\n\n"
+                "def test_dry_run_case_1():\n"
+                f"    assert callable({entry_function}), 'dry-run case 1'\n\n\n"
+                "def test_dry_run_case_2():\n"
+                f"    assert callable({entry_function}), 'dry-run case 2'\n\n\n"
+                "def test_dry_run_case_3():\n"
+                f"    assert callable({entry_function}), 'dry-run case 3'\n"
+                "```\n"
+            )
+        elapsed_ms = int(round((time.monotonic() - t0) * 1000))
+        attempt_record = {
+            "stage": stage,
+            "attempt": 1,
+            "model": selected_model,
+            "started_at": started_at,
+            "elapsed_ms": elapsed_ms,
+            "prompt_hash": prompt_hash,
+            "response_hash": sha256_text(response_text),
+            "input_tokens": None,
+            "output_tokens": None,
+            "thoughts_tokens": None,
+            "model_version": None,
+            "finish_reason": None,
+            "error": None,
+            "error_class": None,
+        }
+        return {
+            "ok": True,
+            "text": response_text,
+            "model": selected_model,
+            "stage": stage,
+            "attempts": [attempt_record],
+            "error": None,
+            "error_class": None,
+        }
+
+    selected_model = resolve_p0_live_model(model)
+    api_key = get_api_key()
+    if not api_key:
+        raise ValueError(
+            "GEMINI_API_KEY (or GOOGLE_API_KEY) is not set or is empty. "
+            "Live mode cannot fall back to mock."
+        )
+
+    if client_factory is None:
+        if genai is None or types is None:
+            raise ImportError("google-genai package is not installed. Run `pip install google-genai`.")
+        client = genai.Client(
+            api_key=api_key,
+            http_options=types.HttpOptions(
+                timeout=timeout * 1000,
+                retry_options=types.HttpRetryOptions(attempts=1),
+            ),
+        )
+        config = types.GenerateContentConfig(
+            temperature=temperature,
+            max_output_tokens=resolved_max_tokens,
+            system_instruction=system_instruction,
+            thinking_config=(
+                types.ThinkingConfig(thinking_level=thinking_level) if thinking_level else None
+            ),
+        )
+    else:
+        client = client_factory(api_key=api_key, timeout=timeout)
+        config = {
+            "temperature": temperature,
+            "max_output_tokens": resolved_max_tokens,
+            "system_instruction": system_instruction,
+            "thinking_level": thinking_level,
+        }
+
+    attempts: List[Dict[str, Any]] = []
+    last_error: Optional[str] = None
+    error_class: Optional[str] = None
+
+    for attempt in range(1, max_attempts + 1):
+        record: Dict[str, Any] = {
+            "stage": stage,
+            "attempt": attempt,
+            "model": selected_model,
+            "started_at": utc_now_iso(),
+            "elapsed_ms": 0,
+            "prompt_hash": prompt_hash,
+            "response_hash": None,
+            "input_tokens": None,
+            "output_tokens": None,
+            "thoughts_tokens": None,
+            "model_version": None,
+            "finish_reason": None,
+            "error": None,
+            "error_class": None,
+        }
+        t0 = time.monotonic()
+        response_text = ""
+        try:
+            response = client.models.generate_content(
+                model=selected_model,
+                contents=prompt,
+                config=config,
+            )
+        except Exception as exc:
+            last_error = f"{type(exc).__name__}: {exc}"
+            error_class = classify_api_error(exc)
+            retry = error_class in ("transient", "quota")
+        else:
+            # LF only, so that response_hash matches the saved file on every platform
+            response_text = (getattr(response, "text", None) or "").replace("\r\n", "\n")
+            usage = getattr(response, "usage_metadata", None)
+            finish = _finish_reason(response)
+            record.update(
+                input_tokens=getattr(usage, "prompt_token_count", None),
+                output_tokens=getattr(usage, "candidates_token_count", None),
+                thoughts_tokens=getattr(usage, "thoughts_token_count", None),
+                model_version=getattr(response, "model_version", None),
+                finish_reason=finish,
+                response_hash=sha256_text(response_text) if response_text else None,
+            )
+            last_error, error_class, retry = None, None, False
+            if finish == "MAX_TOKENS":
+                last_error = f"TruncatedResponse: finish_reason=MAX_TOKENS (limit {resolved_max_tokens})"
+            elif finish not in (None, "STOP", "FINISH_REASON_UNSPECIFIED"):
+                last_error = f"BlockedResponse: finish_reason={finish}"
+            elif not response_text.strip():
+                last_error, retry = "EmptyResponse: model returned no text", True
+            if last_error:
+                error_class = "response"
+
+        record.update(
+            elapsed_ms=int(round((time.monotonic() - t0) * 1000)),
+            error=last_error,
+            error_class=error_class,
+        )
+        attempts.append(record)
+        if last_error is None:
+            return {
+                "ok": True,
+                "text": response_text,
+                "model": selected_model,
+                "stage": stage,
+                "attempts": attempts,
+                "error": None,
+                "error_class": None,
+            }
+        if not retry or attempt == max_attempts:
+            break
+        sleep_s = backoff_schedule[min(attempt - 1, len(backoff_schedule) - 1)]
+        print(
+            f"[llm_client] P0 {stage} attempt {attempt}/{max_attempts} failed "
+            f"({last_error[:120]}). Retrying in {sleep_s}s...",
+            file=sys.stderr,
+            flush=True,
+        )
+        sleep_fn(sleep_s)
+
+    return {
+        "ok": False,
+        "text": response_text,
+        "model": selected_model,
+        "stage": stage,
+        "attempts": attempts,
+        "error": last_error,
+        "error_class": error_class,
+    }
