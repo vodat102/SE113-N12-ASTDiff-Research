@@ -69,7 +69,7 @@ Mốc nền TV3 lúc 15:23 ngày 26/12/2026 là `29bbdf16e78402d58318b9b5cd33f1f
 |---|---|
 | `tv4_pipeline/run_p0.py` | `93ed839a0351751aae1013f4296e3bc74ace59c666d2b59be34a79f12b12a6d7` |
 | `tv4_pipeline/summarize_requests.py` | `6d7a7a79372457e02c4fbd098fec85495878a3eb8d7e43916a37e5fdaf749bec` |
-| `tv4_pipeline/src/llm_client.py` | `f549fd2256395048953882c29616d3911b15cc1773b1ff746b1267423324b212` |
+| `tv4_pipeline/src/llm_client.py` | `9549288412e111adb97a33a108599ece228e9b7aa4ef6d2800b9355227f6430a` |
 | `tv4_pipeline/src/p0_arms.py` | `976074cbf8aef1e0bf5dd290381c69548fa412385a16aeb62d1c66299a26c358` |
 | `tv4_pipeline/src/pipeline_2stage.py` | `f8a5a7fce596138fce3d0451b74ad73a640755583e38abc52fc468c140fb0d64` |
 
@@ -169,3 +169,4 @@ Ghi ngày giờ, model và phiên bản trả về, các lượt gọi/thử l�
 | Thời điểm | Phạm vi | Lý do | Quyết định |
 |---|---|---|---|
 | 27/12/2026, khoảng 13:30 | 184 vị trí còn lại | Mất mạng sau 131 vị trí, chương trình tự dừng. 2 vị trí và 1 rationale bị lỗi kết nối, chưa có phản hồi | Chạy tiếp bằng `--resume` cùng cấu hình. Không vị trí nào đã có phản hồi bị sinh lại |
+| 27/12/2026, sau khi chấm xong | `tv4_pipeline/src/llm_client.py` | Commit `1a2a6c4` thiếu import `Callable`, nên mã sinh test không nạp được trên Python dưới 3.14. Đợt chạy dùng 3.14.7 nên không bị ảnh hưởng | Thêm import, không đổi hành vi. Hash lúc chạy: `f549fd2256395048953882c29616d3911b15cc1773b1ff746b1267423324b212` |

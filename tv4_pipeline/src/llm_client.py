@@ -5,7 +5,7 @@ import os
 import re
 import sys
 import time
-from typing import Dict, Any, List, Optional, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence
 
 try:
     from google import genai
