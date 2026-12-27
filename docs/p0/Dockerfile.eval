@@ -1,0 +1,8 @@
+# Isolated scoring environment for P0: no API key, no network at run time.
+# Build once (needs network), from the repository root:
+#   docker build -t p0-eval -f docs/p0/Dockerfile.eval docs/p0
+FROM python:3.14-slim
+RUN pip install --no-cache-dir pytest==9.2.0 "matplotlib>=3.7"
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1
+WORKDIR /repo
+CMD ["bash", "reproduce_p0.sh"]

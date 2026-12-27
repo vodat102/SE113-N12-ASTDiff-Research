@@ -1,8 +1,69 @@
 # TV4 – LLM test-generation pipeline
 
-Author: TV4 – Diễn (LLM Pipeline & Test Smell Engineer). Integrated into this repository by TV3 on 24/12/2026 from TV4's handover package `pipeline_hoan_chinh`.
+Author: TV4 – Diễn (LLM Pipeline & Test Smell Engineer).
 
-The pipeline reads TV3's LLM inputs (`../experiments/extraction/llm_inputs.jsonl`) and generates one pytest suite per pair with three configurations:
+This directory contains **two separated tracks**:
+1. **Historical Pilot (135 suites, preserved unchanged)**: `run_pipeline.py` (3 configurations × 15 pairs × 3 runs = 135 suites, evaluated against `../experiments/evaluation/`).
+2. **P0 Controlled Ablation (315 test slots + 45 shared rationales)**: `run_p0.py` (7 configurations A–G × 15 pairs × 3 runs = 315 slots). **Official P0 evaluation is performed by TV3's `../tv3_astdiff/src/p0_eval.py`**, NOT TV4's pilot `runner.py` (which stops early when After fails and must not be used for P0 `any_hit` or suite outcomes).
+
+---
+
+## Track 1: P0 Ablation (`run_p0.py`, Arms A–G)
+
+Reads `../experiments/p0/plan.jsonl` (315 ordered slots) and `../experiments/p0/extraction/llm_inputs.jsonl` (15 whitelisted pairs).
+
+| Arm | Stage 1 (shared per `(run, pair)`) | Stage 2 Inputs (`test_base.txt`) |
+|---|---|---|
+| `A` | — | `after_code` + `anti_smell` |
+| `B` | — | `before_code` + `after_code` + `anti_smell` |
+| `C` | — | `before_code` + `after_code` + `line_diff` + `anti_smell` (no ΔAST) |
+| `D` | — | `before_code` + `after_code` + `delta_ast` + `anti_smell` |
+| `E` | `before_code` + `after_code` + `delta_ast` | `before_code` + `after_code` + `delta_ast` + `rationale` + `anti_smell` |
+| `F` | (shared with E/G) | `after` signatures/docstrings (bodies stripped) + `rationale` + `anti_smell` |
+| `G` | (shared with E/F) | Same as `F`, omitting the `anti_smell` rules block |
+
+### P0 Commands (run from repository root)
+
+```bash
+# 1. Run unit & integration checks
+python -m pytest -q tv4_pipeline/tests
+
+# 2. Offline dry-run (renders all 315 prompts + 45 Stage-1 prompts into experiments/p0/_dry_run/)
+python tv4_pipeline/run_p0.py --plan experiments/p0/plan.jsonl --inputs experiments/p0/extraction/llm_inputs.jsonl --dry-run
+
+# 3. Live run (requires explicit --model or GEMINI_MODEL and GEMINI_API_KEY in env; no fallback)
+python tv4_pipeline/run_p0.py --plan experiments/p0/plan.jsonl --inputs experiments/p0/extraction/llm_inputs.jsonl --live --model gemini-3.5-flash-lite
+
+# 4. Resume an interrupted run (same command plus --resume)
+python tv4_pipeline/run_p0.py --plan experiments/p0/plan.jsonl --inputs experiments/p0/extraction/llm_inputs.jsonl --live --model gemini-3.5-flash-lite --resume
+```
+
+Run policy:
+
+- **No overwriting.** `--live` refuses to start if the output folder already holds results; use `--resume`, or a new `--out-root` for a new batch.
+- **Same configuration on `--resume`.** Model, temperature, thinking level, token limits, timeout, retry policy, and the hashes of the plan, inputs, prompts and prompt-building code must match `run_config.json`.
+- **No re-sampling.** Only missing slots and transient, quota or configuration errors are tried again. A truncated or blocked response, a response without a code block, or a response still empty after 4 attempts is final (`error_class: "response"`).
+- **Early stop (exit code 3).** The run stops, leaving the other slots untouched, when the quota is exhausted, on a key/model/request error, or after 3 consecutive slots with transient failures.
+- **Smoke test.** A live trial must not be part of P0: use `--limit 3 --out-root _tmp_p0_smoke` (ignored by Git).
+
+After the live run, count calls, retries, tokens and cost for the paper (prices in USD per 1M tokens, taken from the provider's price list on the run date):
+
+```bash
+python tv4_pipeline/summarize_requests.py experiments/p0/requests.jsonl --price-in <X> --price-out <Y>
+```
+
+P0 outputs under `--out-root` (default `experiments/p0/`, or `experiments/p0/_dry_run/` in `--dry-run` mode):
+- `generated_tests/run{run}/{arm}/{pair}/test_generated.py`
+- `rationales/{rationale_id}.md`
+- `logs/{slot_id}/` (prompts and raw responses, kept outside `generated_tests/`)
+- `run_config.json` (configuration, file hashes, Python and package versions)
+- `requests.jsonl` (one record per attempt: requested model, `model_version`, `finish_reason`, tokens, time, hashes, error; E/F/G records carry `rationale_hash`). Records with `"propagated": true` are copies of a Stage 1 failure for `p0_eval.py`; exclude them when counting API calls.
+
+---
+
+## Track 2: Historical Pilot (`run_pipeline.py`, 135 suites)
+
+The historical pilot reads TV3's pilot inputs (`../experiments/extraction/llm_inputs.jsonl`) and generates one pytest suite per pair with three configurations:
 
 | Configuration | Folder name | What the model sees |
 |---|---|---|
@@ -39,7 +100,7 @@ The generated suites themselves are in `../experiments/generated_tests/run{1,2,3
 
 ## Run settings of the reported experiment
 
-- Date: 28/11/2026, three independent runs, 15 pairs × 3 configurations = 135 suites.
+- Date: 28/11/2026, three repeated runs over the same pairs, 15 pairs × 3 configurations = 135 suites.
 - Model: `gemini-3.5-flash-lite`, set through the `GEMINI_MODEL` environment variable. The code default (`gemini-3.8-flash`) was not used.
 - No fallback to another model and no fallback to mock output. Mock output is produced only when `--mock` is passed explicitly.
 - Limitation stated by TV4: the model name is printed to stdout but not written to the result files, so it is documented by the run configuration, not by a field on disk.

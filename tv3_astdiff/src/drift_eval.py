@@ -44,8 +44,12 @@ ALIASES = ("target", "after", "before", "solution")
 TIMEOUT = 60
 
 
-def run_version(code_path, test_files, extra_alias=None):
-    """Run pytest on test_files with the given implementation; return {test_id: outcome}."""
+def run_version(code_path, test_files, extra_alias=None, missing_raise_is_fail=False):
+    """Run pytest on test_files with the given implementation; return {test_id: outcome}.
+
+    missing_raise_is_fail (P0 only): an unmet pytest.raises expectation ("DID NOT RAISE") is a
+    failed check ("fail"), not a runtime error. The pilot keeps the default and its labels.
+    """
     with tempfile.TemporaryDirectory() as tmp:
         for alias in ALIASES + ((extra_alias,) if extra_alias else ()):
             shutil.copy(code_path, os.path.join(tmp, f"{alias}.py"))
@@ -72,7 +76,8 @@ def run_version(code_path, test_files, extra_alias=None):
                 txt = (f.get("message") or "") + "\n" + (f.text or "")
                 # assertion failure vs. any other exception raised by the test body
                 is_assert = txt.lstrip().startswith(("AssertionError", "assert ")) or "\nE   assert" in txt \
-                    or "\nE   AssertionError" in txt
+                    or "\nE   AssertionError" in txt \
+                    or (missing_raise_is_fail and txt.lstrip().startswith("Failed: DID NOT RAISE"))
                 res[tid] = "fail" if is_assert else "error"
             elif tc.find("error") is not None:
                 msg = tc.find("error").get("message") or ""

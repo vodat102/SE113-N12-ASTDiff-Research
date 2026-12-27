@@ -15,8 +15,10 @@ Usage: python3 src/run_extraction.py [dataset/pairs] [outputs] [--p0]
 --p0 (P0 ablation, A-G): llm_inputs.jsonl additionally carries before_code and
 line_diff (the same unified diff, 3 context lines) and omits the rule id `br`.
 Keys: id, entry, before_code, after_code, line_diff, delta_ast. Probes and
-expected outputs are never written to llm_inputs.jsonl. Without --p0 the
-pilot output is unchanged.
+expected outputs are never written to llm_inputs.jsonl. The first line of the
+slice ("### ΔAST <pair id>") is dropped from delta_ast: the descriptive pair id
+(e.g. voucher_cap) would reach configurations D/E and Stage 1 but not B/C.
+Without --p0 the pilot output is unchanged.
 """
 import csv
 import difflib
@@ -39,6 +41,12 @@ def ntok(s):
 
 def nloc(s):
     return sum(1 for ln in s.splitlines() if ln.strip())
+
+
+def drop_pair_header(text):
+    """Remove the leading '### ΔAST <pair id>' line of a rendered slice (P0 only)."""
+    first, _, rest = text.partition("\n")
+    return rest if first.startswith("### ΔAST") else text
 
 
 def main():
@@ -89,7 +97,7 @@ def main():
         print(text, end="\n\n")
         if p0:
             llm_inputs.append(dict(id=pid, entry=meta["entry"], before_code=b, after_code=a,
-                                   line_diff=udiff, delta_ast=text))
+                                   line_diff=udiff, delta_ast=drop_pair_header(text)))
         else:
             llm_inputs.append(dict(id=pid, entry=meta["entry"], br=meta["br"],
                                    after_code=a, delta_ast=text))

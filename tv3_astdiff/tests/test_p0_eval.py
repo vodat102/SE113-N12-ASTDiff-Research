@@ -126,3 +126,40 @@ def test_end_to_end_cli_writes_one_row_per_slot(world, tmp_path):
     rows = list(csv.DictReader(open(out / "per_suite.csv", encoding="utf-8")))
     assert [r["outcome"] for r in rows] == ["DETECT", "NEUTRAL", "OTHER"]
     assert rows[2]["generation_status"] == "missing"
+
+
+def test_p0_inputs_do_not_reveal_the_pair_id(tmp_path):
+    root = os.path.join(SRC, "..", "dataset", "pairs")
+    subprocess.run([sys.executable, os.path.join(SRC, "run_extraction.py"), root, str(tmp_path), "--p0"],
+                   check=True, capture_output=True, env={**os.environ, "PYTHONUTF8": "1"})
+    with open(tmp_path / "llm_inputs.jsonl", encoding="utf-8") as f:
+        rows = [json.loads(line) for line in f]
+    assert len(rows) == 15
+    for r in rows:
+        assert r["delta_ast"].startswith("# scope:")
+        assert not any(r["id"] in v for k, v in r.items() if k != "id")
+
+
+RAISES = "import pytest\n\ndef test_raises():\n    with pytest.raises({exc}):\n        f({x})\n"
+G_BEFORE = "def f(x):\n    return x\n"
+G_AFTER = "def f(x):\n    if x < 0:\n        raise ValueError('negative')\n    return x\n"
+
+
+def test_unmet_pytest_raises_is_a_failed_check_in_p0_only(tmp_path):
+    from drift_eval import run_version
+    (tmp_path / "before.py").write_text(G_BEFORE)
+    (tmp_path / "after.py").write_text(G_AFTER)
+    test = tmp_path / "test_generated.py"
+    test.write_text("from target import f\n" + RAISES.format(exc="ValueError", x="-1"))
+
+    def outcomes(**kw):
+        return [list(run_version(str(tmp_path / v), [str(test)], **kw).values()) for v in ("before.py", "after.py")]
+
+    assert outcomes(missing_raise_is_fail=True) == [["fail"], ["pass"]]
+    assert outcomes() == [["error"], ["pass"]]  # pilot labels unchanged
+
+
+def test_wrong_exception_type_is_still_a_runtime_error(world):
+    # Before raises ValueError where the test expects KeyError; After raises nothing
+    row, _ = run(world, world[1]("A", RAISES.format(exc="KeyError", x="99")))
+    assert (row["outcome"], row["any_hit"]) == ("BROKEN", 0)

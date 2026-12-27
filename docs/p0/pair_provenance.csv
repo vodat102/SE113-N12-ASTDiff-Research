@@ -1,0 +1,16 @@
+pair,entry,rule,after_version,before_evidence,decision_log,rule_id_in_after_source
+P01_late_checkout_fee,late_checkout_fee,BR-11,HMS BR v1.2,author_constructed,,no
+P02_early_checkin_surcharge,early_checkin_fee,BR-10,HMS BR v1.2,author_constructed,,yes
+P03_cancel_refund,calc_refund,BR-21,HMS BR v1.2,author_constructed,,no
+P04_hourly_charge,hourly_charge,BR-04,HMS BR v1.2,author_constructed,,no
+P05_validate_hourly,validate_hourly,BR-04 / BRG-02,HMS BR v1.2,earlier_decision,BRG-02,no
+P06_validate_nights,validate_nightly,BR-03,HMS BR v1.2,author_constructed,,yes
+P07_select_best_discount,select_best_discount,BR-42,HMS BR v1.2,author_constructed,,no
+P08_voucher_cap,voucher_discount,BR-40 / BR-43,HMS BR v1.2,author_constructed,,yes
+P09_interval_conflict,overlaps,BR-60,HMS BR v1.2,author_constructed,,no
+P10_room_availability,is_available,BR-61 / BRG-05,HMS BR v1.2,earlier_decision,BRG-05,no
+P11_guest_age,guest_category,BR-31,HMS BR v1.2,related_entry_old_formula_absent,BRG-10,no
+P12_extra_person_surcharge,extra_person_surcharge,BR-30 / BR-31,HMS BR v1.2,author_constructed,,no
+P13_settle_amount_due,settle,BR-84,HMS BR v1.2,author_constructed,,no
+P14_room_transition,can_transition,BR-65 / BR-69 / BRG-04,HMS BR v1.2,earlier_decision,BRG-04,yes
+P15_password_length,valid_password,BR-70,HMS BR v1.2,related_entry_old_formula_absent,BRG-18,no
