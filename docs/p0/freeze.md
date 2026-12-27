@@ -11,7 +11,7 @@ Mốc nền TV3 lúc 15:23 ngày 26/12/2026 là `29bbdf16e78402d58318b9b5cd33f1f
 - [ ] Model đề xuất cho r2 là `gemini-3.5-flash-lite`, `thinking_level=minimal`. Xác nhận ID thực tế và quyền của tài khoản. Cấm đổi model ngầm. [Model](https://ai.google.dev/gemini-api/docs/models/gemini-3.5-flash-lite) · [thinking](https://ai.google.dev/gemini-api/docs/thinking)
 - [ ] Giá tham khảo Standard trả phí ngày 27/12/2026 là 0,30 USD / 1 triệu token vào và 2,50 USD / 1 triệu token ra gồm suy luận. Ghi ngày chạy, gói và giá áp dụng thực tế theo [bảng Google](https://ai.google.dev/gemini-api/docs/pricing). Chưa có chi phí chạy thật.
 - [ ] Diễn ghi tài khoản dự án ở dạng không nhạy cảm, người và giờ kiểm quota. Dự trù 360 lượt nếu đủ mọi vị trí, cộng dự phòng retry. Kiểm cả giới hạn tốc độ và token.
-- [ ] Diễn chạy lại 66 test và dry-run 315/315, Stage 1 là 45 và dùng lại 90 lần. Lưu log cùng Python, pytest, google-genai và hệ điều hành trên máy chạy.
+- [ ] Người chạy chạy lại 68 test và dry-run 315/315, Stage 1 là 45 và dùng lại 90 lần. Lưu log cùng Python, pytest, google-genai và hệ điều hành trên máy chạy.
 - [ ] Đạt ghi phương án cô lập theo [evaluation_env.md](evaluation_env.md), Python và pytest môi trường chấm, kiểm trước bằng dữ liệu thử. Ghi log chính thức riêng sau chạy.
 - [ ] Vy duyệt prompt P03 r2, kiểm lộ dữ liệu và chốt phương án rà lỗi trước khi thấy kết quả.
 - [ ] Bốn người xác nhận cùng SHA và tham số. Ghi giờ theo UTC+7.
@@ -39,6 +39,7 @@ Mốc nền TV3 lúc 15:23 ngày 26/12/2026 là `29bbdf16e78402d58318b9b5cd33f1f
 | Giới hạn token đầu ra | 2048 cho mỗi stage |
 | Timeout mỗi lượt gọi | 60 giây, tắt retry ẩn của SDK |
 | Số lần thử | tối đa 4, chờ 5, 15, 30 giây |
+| Giãn nhịp gọi | tối thiểu 4,5 giây giữa hai lần bắt đầu gọi (dưới 15 lượt/phút). Không đổi prompt hay cấu hình model |
 | Timeout chạy test | 60 giây mỗi phiên bản |
 | Môi trường chấm | Không API key, không mạng, theo `docs/p0/evaluation_env.md` |
 
@@ -66,9 +67,9 @@ Mốc nền TV3 lúc 15:23 ngày 26/12/2026 là `29bbdf16e78402d58318b9b5cd33f1f
 
 | Mã sinh test | SHA-256 |
 |---|---|
-| `tv4_pipeline/run_p0.py` | `af76c88d24b649e4e5a7cbe489bf390fd59ef7b1d0387708ea68d4884946e202` |
+| `tv4_pipeline/run_p0.py` | `93ed839a0351751aae1013f4296e3bc74ace59c666d2b59be34a79f12b12a6d7` |
 | `tv4_pipeline/summarize_requests.py` | `6d7a7a79372457e02c4fbd098fec85495878a3eb8d7e43916a37e5fdaf749bec` |
-| `tv4_pipeline/src/llm_client.py` | `5887218a731111a1173384fd2f6ee7f779d25f45cc748cd25182f24b701d60b7` |
+| `tv4_pipeline/src/llm_client.py` | `f549fd2256395048953882c29616d3911b15cc1773b1ff746b1267423324b212` |
 | `tv4_pipeline/src/p0_arms.py` | `976074cbf8aef1e0bf5dd290381c69548fa412385a16aeb62d1c66299a26c358` |
 | `tv4_pipeline/src/pipeline_2stage.py` | `f8a5a7fce596138fce3d0451b74ad73a640755583e38abc52fc468c140fb0d64` |
 
@@ -86,7 +87,7 @@ Mốc nền TV3 lúc 15:23 ngày 26/12/2026 là `29bbdf16e78402d58318b9b5cd33f1f
 
 | Test | SHA-256 |
 |---|---|
-| `tv4_pipeline/tests/test_p0_arms.py` | `d02f307fca34ce890fc11046bc9106801bb19519acfc72e0b70935cb732f79f5` |
+| `tv4_pipeline/tests/test_p0_arms.py` | `89472831e6669edb6bc890cb272c2d24370e36d6a56d7fb31ff5461945f1707c` |
 | `tv4_pipeline/tests/test_p0_end_to_end.py` | `8c9b05e306e80f1281ce371e81dac2c2d6fbe61fe7b12f5c23466964ba424e96` |
 | `tv3_astdiff/tests/test_p0_eval.py` | `faf505dc84ae385ff54db453dac5a16e3c40881f6e6ab0cbd8382ccd12bb43d9` |
 
@@ -107,6 +108,7 @@ Ngoài 22 tệp kỹ thuật, đối chiếu ba tài liệu sau theo LF.
 | Bỏ câu "If a change is described…" khỏi `test_base.txt` | Dễ kích hoạt ở C–G hơn B, không có trong khung prompt của protocol | Đạt và An đồng ý, 26/12/2026 |
 | P0 tính `pytest.raises` không được thỏa trên Before ("DID NOT RAISE") là một check fail, nên có thể là hit. Protocol gốc chỉ nêu assertion | Before chạy xong nhưng không ném ngoại lệ như test mong đợi, nên test phân biệt được hai bản. Ngoại lệ khác trên Before vẫn là lỗi runtime | Đã đưa vào protocol §6 trước kết quả. Chờ nhóm ký |
 | Khóa thinking level `minimal`, vá quy tắc chạy của `run_p0.py` | Tránh ghi đè, trộn cấu hình, sinh lại mẫu | Chờ nhóm duyệt |
+| Thêm giãn nhịp gọi API trong `run_p0.py` | Gói miễn phí giới hạn 15 lượt/phút, gọi liên tục dễ gặp lỗi 429 và dừng giữa chừng | Đạt, 27/12/2026. Chờ nhóm duyệt |
 
 Nhãn pilot giữ nguyên theo cách chấm cũ.
 
@@ -114,7 +116,7 @@ Nhãn pilot giữ nguyên theo cách chấm cũ.
 
 Đây là kết quả trong biên bản bàn giao. Phải kiểm lại trên commit ghép.
 
-- `pytest`: 66/66 passed (22 của TV3, 44 của TV4), chạy trên Python 3.14.6, pytest 9.2.0, google-genai 3.6.1, Linux.
+- `pytest`: 68/68 passed (22 của TV3, 46 của TV4), chạy trên Python 3.14.6, pytest 9.2.0, google-genai 3.6.1, Linux.
 - Chưa gọi API thật lần nào.
 - `reproduce_p0.sh` chạy trọn 315 suite giả trong môi trường không có mạng trên Linux, 0 lỗi. Image Docker chưa được build thử.
 - `--dry-run`:
