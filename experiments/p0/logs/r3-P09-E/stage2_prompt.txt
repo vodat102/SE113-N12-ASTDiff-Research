@@ -1,0 +1,71 @@
+Generate exactly three pytest cases after parameter expansion for overlaps.
+Use this import: from target import overlaps
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def overlaps(a_start, a_end, b_start, b_end):
+    return a_start <= b_end and b_start <= a_end
+
+
+def count_conflicts(bookings, start, end):
+    return sum(1 for (s, e) in bookings if overlaps(s, e, start, end))
+```
+
+### After Code
+```python
+def overlaps(a_start, a_end, b_start, b_end):
+    return a_start < b_end and b_start < a_end
+
+
+def count_conflicts(bookings, start, end):
+    return sum(1 for (s, e) in bookings if overlaps(s, e, start, end))
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/2 function(s) affected, 1 edit(s)
+[MODIFIED Return] after:L2 | in def overlaps(a_start, a_end, b_start, b_end)
+    - return a_start <= b_end and b_start <= a_end
+    + return a_start < b_end and b_start < a_end
+    • operator `<=` → `<` in `a_start < b_end`
+    • operator `<=` → `<` in `b_start < a_end`
+[INPUT SLICE] overlaps: a_start, a_end, b_start, b_end
+[CALLERS] overlaps ← count_conflicts
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The comparison operators within the `overlaps` function were changed from inclusive less-than-or-equal-to (`<=`) to strict less-than (`<`) for both boundary checks involving the intervals. The `count_conflicts` function and the parameter signature of `overlaps` remain unchanged.
+* **Inferred Intent (Hypothesis):** The intent is to change the definition of an overlap from *inclusive* (touching intervals at a single point are considered overlapping) to *exclusive* (touching intervals at a single point are no longer considered overlapping; they must intersect with a positive duration). 
+
+---
+
+### Behavior Contrast Table
+
+| Input (`a_start, a_end, b_start, b_end`) | Before Behavior (Observed) | After Behavior (Observed) | Interpretation |
+| :--- | :--- | :--- | :--- |
+| `0, 5, 5, 10` | `True` | `False` | Meeting at exact boundary point (`5`) |
+| `0, 5, 4, 10` | `True` | `True` | Proper overlap |
+| `0, 5, 6, 10` | `False` | `False` | Disjoint intervals |
+
+---
+
+### Boundary Cases
+
+* **Exact Touch (Shared Endpoint):** 
+  * *Before:* Returns `True` (e.g., interval `A` ends at the exact moment interval `B` begins).
+  * *After:* Returns `False`.
+* **Zero-Length Intervals (Point in Time):** *(Unknown / Hypothesized)* If an interval has a start and end time that are equal (e.g., `5, 5`), the strict inequality `<` will evaluate to `False` against any interval, whereas the inclusive `<=` may have allowed point-in-time matching under specific degenerate inputs.
+
+---
+
+### Unchanged Behavior
+
+* **Disjoint Intervals:** Intervals that are completely separated in time (no shared points) continue to return `False`.
+* **Proper Overlaps:** Intervals that share a range of values greater than a single point continue to return `True`.
+* **Aggregation:** The `count_conflicts` function logic, iteration mechanism, and summation behavior remain entirely unchanged (it simply delegates the updated evaluation to `overlaps`).
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

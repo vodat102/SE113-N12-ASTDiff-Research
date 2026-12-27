@@ -1,0 +1,32 @@
+Review the change for overlaps. Summarize the inferred intent, a behavior contrast table with concrete inputs, boundary cases, and unchanged behavior.
+Distinguish observed code facts from hypotheses. Mark unknowns. Do not copy function bodies, source fragments or the diff into the answer. Do not write tests.
+
+### Before Code
+```python
+def overlaps(a_start, a_end, b_start, b_end):
+    return a_start <= b_end and b_start <= a_end
+
+
+def count_conflicts(bookings, start, end):
+    return sum(1 for (s, e) in bookings if overlaps(s, e, start, end))
+```
+
+### After Code
+```python
+def overlaps(a_start, a_end, b_start, b_end):
+    return a_start < b_end and b_start < a_end
+
+
+def count_conflicts(bookings, start, end):
+    return sum(1 for (s, e) in bookings if overlaps(s, e, start, end))
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/2 function(s) affected, 1 edit(s)
+[MODIFIED Return] after:L2 | in def overlaps(a_start, a_end, b_start, b_end)
+    - return a_start <= b_end and b_start <= a_end
+    + return a_start < b_end and b_start < a_end
+    • operator `<=` → `<` in `a_start < b_end`
+    • operator `<=` → `<` in `b_start < a_end`
+[INPUT SLICE] overlaps: a_start, a_end, b_start, b_end
+[CALLERS] overlaps ← count_conflicts

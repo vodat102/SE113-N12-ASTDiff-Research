@@ -1,0 +1,38 @@
+Review the change for extra_person_surcharge. Summarize the inferred intent, a behavior contrast table with concrete inputs, boundary cases, and unchanged behavior.
+Distinguish observed code facts from hypotheses. Mark unknowns. Do not copy function bodies, source fragments or the diff into the answer. Do not write tests.
+
+### Before Code
+```python
+def extra_person_surcharge(adults, child_ages, nights):
+    total_adults = adults
+    children = 0
+    for age in child_ages:
+        if age >= 12:
+            total_adults += 1
+        else:
+            children += 1
+    extra_adults = max(0, total_adults - 2)
+    return (extra_adults * 200000 + children * 100000) * nights
+```
+
+### After Code
+```python
+def extra_person_surcharge(adults, child_ages, nights):
+    total_adults = adults
+    children = 0
+    for age in child_ages:
+        if age >= 12:            # 12+ counts as adult
+            total_adults += 1
+        elif age >= 6:           # 6-11: 100,000/night; under 6: free
+            children += 1
+    extra_adults = max(0, total_adults - 2)
+    return (extra_adults * 200000 + children * 100000) * nights
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/1 function(s) affected, 1 edit(s)
+[INSERTED Elif-Branch] after:L7-L8 | in def extra_person_surcharge(adults, child_ages, nights) > for age in child_ages > else of `if age >= 12`
+    + elif age >= 6:
+    +     children += 1
+    • wraps unchanged statement(s): `children += 1`
+[INPUT SLICE] extra_person_surcharge: child_ages (via age, children)

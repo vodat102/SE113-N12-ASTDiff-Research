@@ -1,0 +1,55 @@
+Generate exactly three pytest cases after parameter expansion for early_checkin_fee.
+Use this import: from target import early_checkin_fee
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def early_checkin_rate(hour, minute=0):
+    t = hour * 60 + minute
+    if t >= 14 * 60:
+        return 0
+    elif t >= 12 * 60:
+        return 30
+    else:
+        return 50
+
+
+def early_checkin_fee(nightly_rate, hour, minute=0):
+    return nightly_rate * early_checkin_rate(hour, minute) // 100
+```
+
+### After Code
+```python
+def early_checkin_rate(hour, minute=0):
+    """Surcharge (percent of one night) for early check-in, BR-10."""
+    t = hour * 60 + minute  # minutes since midnight, business timezone
+    if t >= 14 * 60:
+        return 0
+    elif t >= 12 * 60:
+        return 30
+    elif t >= 6 * 60:
+        return 50
+    else:
+        return 100
+
+
+def early_checkin_fee(nightly_rate, hour, minute=0):
+    return nightly_rate * early_checkin_rate(hour, minute) // 100
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/2 function(s) affected, 1 edit(s)
+[INSERTED Elif-Branch] after:L8-L11 | in def early_checkin_rate(hour, minute=0) > else of `if t >= 14 * 60` > else of `elif t >= 12 * 60`
+    + elif t >= 6 * 60:
+    +     return 50
+    + else:
+    +     return 100
+    • wraps unchanged statement(s): `return 50`
+[INPUT SLICE] early_checkin_rate: hour, minute (via t)
+[CALLERS] early_checkin_rate ← early_checkin_fee
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

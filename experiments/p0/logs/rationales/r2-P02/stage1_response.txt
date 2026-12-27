@@ -1,0 +1,36 @@
+### 1. Inferred Intent
+* **Observed Facts:** The change introduces a new intermediate tier and a new base tier to `early_checkin_rate`. Check-ins between 06:00 and 12:00 now yield a 50% rate, and check-ins prior to 06:00 yield a 100% rate. The previous fallback rate of 50% for anything before 12:00 is now split: times from 06:00 to 12:00 get 50%, while times strictly before 06:00 get 100%. Documentation comments and inline comments were also added to clarify business rules and time calculations.
+* **Hypotheses:** The business logic (BR-10) was updated to penalize very early check-ins (before 6:00 AM) more heavily by charging a full night's rate (100%), while providing a gentler slope for moderate early arrivals (between 6:00 AM and 12:00 PM).
+* **Unknowns:** None.
+
+---
+
+### 2. Behavior Contrast Table (Concrete Inputs)
+*Assuming a standard `nightly_rate` of 200 for fee calculations.*
+
+| Hour | Minute | Rate Before (Percent) | Fee Before | Rate After (Percent) | Fee After | Description |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 14 | 0 | 0% | 0 | 0% | 0 | Standard/Late check-in |
+| 13 | 0 | 30% | 60 | 30% | 60 | Moderate early check-in |
+| 10 | 0 | 50% | 100 | 50% | 100 | Earlier check-in (unchanged rate tier) |
+| 8 | 30 | 50% | 100 | 50% | 100 | Morning check-in (unchanged rate tier) |
+| 5 | 59 | 50% | 100 | 100% | 200 | Very early check-in (new 100% tier) |
+| 2 | 0 | 50% | 100 | 100% | 200 | Middle-of-the-night check-in (new 100% tier) |
+
+---
+
+### 3. Boundary Cases
+* **Boundary at 14:00 (14 * 60 minutes):** Unchanged. Check-ins at or after 14:00 return 0%.
+* **Boundary at 12:00 (12 * 60 minutes):** Unchanged. Check-ins from 12:00 up to 13:59 return 30%.
+* **New Boundary at 06:00 (6 * 60 minutes):** 
+  * Exactly 06:00 falls into the new `t >= 6 * 60` condition, returning 50%.
+  * One minute prior (05:59) falls through to the final `else` branch, returning 100%.
+
+---
+
+### 4. Unchanged Behavior
+* **Observed Facts:** 
+  * Check-ins at or after 14:00 continue to incur no fee (0%).
+  * Check-ins between 12:00 and 13:59 continue to incur a 30% rate.
+  * Check-ins between 06:00 and 11:59 retain the same 50% rate as before.
+  * The mathematical wrapper logic that multiplies the percentage by the `nightly_rate` and performs integer division by 100 remains structurally and operationally identical.

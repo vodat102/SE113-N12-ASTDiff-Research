@@ -1,0 +1,33 @@
+{
+  "mode": "live",
+  "model": "gemini-3.5-flash-lite",
+  "temperature": 0.0,
+  "thinking_level": "minimal",
+  "stage1_max_tokens": 2048,
+  "stage2_max_tokens": 2048,
+  "timeout_s": 60,
+  "max_attempts": 4,
+  "backoff_s": [
+    5,
+    15,
+    30,
+    60
+  ],
+  "min_interval_s": 4.5,
+  "sha256_lf": {
+    "plan": "f471f4f4495efe897e7451930c1f9a602f737af915105e709ce647b8c049bd2d",
+    "inputs": "c152e47a7e485bad50138e69fdc6cdc2218895d74c0393d62e70ed6d64a2d24c",
+    "test_base": "9f218f1cbc67598ed0b91ad4f1260ff849520b54ad84050cc961bca274a33794",
+    "rationale": "63c67307a3667ac2803db8c4bb9e51e33a6ef37ee19dfe7c0634ee8eda11a74b",
+    "anti_smell": "0b2590595edfb7306e5de155cf1a746977dd51270b1f1e6fba5967768e7e1727",
+    "p0_arms.py": "976074cbf8aef1e0bf5dd290381c69548fa412385a16aeb62d1c66299a26c358",
+    "pipeline_2stage.py": "f8a5a7fce596138fce3d0451b74ad73a640755583e38abc52fc468c140fb0d64"
+  },
+  "created_at": "2026-12-27T06:10:37.667Z",
+  "environment": {
+    "python": "3.14.7",
+    "os": "Windows-11-10.0.26300-SP0",
+    "google-genai": "3.6.1",
+    "pytest": "9.2.0"
+  }
+}

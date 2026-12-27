@@ -1,0 +1,31 @@
+Review the change for validate_hourly. Summarize the inferred intent, a behavior contrast table with concrete inputs, boundary cases, and unchanged behavior.
+Distinguish observed code facts from hypotheses. Mark unknowns. Do not copy function bodies, source fragments or the diff into the answer. Do not write tests.
+
+### Before Code
+```python
+def validate_hourly(start_hour, hours):
+    if start_hour < 6 or start_hour > 22:
+        return False
+    if hours < 1 or hours > 10:
+        return False
+    return True
+```
+
+### After Code
+```python
+def validate_hourly(start_hour, hours):
+    if start_hour < 6 or start_hour > 22:
+        return False
+    if hours < 1 or hours > 10:
+        return False
+    if start_hour + hours > 24:
+        return False
+    return True
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/1 function(s) affected, 1 edit(s)
+[INSERTED If-Branch] after:L6-L7 | in def validate_hourly(start_hour, hours)
+    + if start_hour + hours > 24:
+    +     return False
+[INPUT SLICE] validate_hourly: start_hour, hours

@@ -1,0 +1,20 @@
+Generate exactly three pytest cases after parameter expansion for settle.
+Use this import: from target import settle
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Code
+```python
+def settle(total, deposit_paid):
+    amount_due = total - deposit_paid
+    if amount_due > 0:
+        return ("CHARGE", amount_due)
+    elif amount_due < 0:
+        return ("REFUND", -amount_due)
+    return ("NONE", 0)
+```
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

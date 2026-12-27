@@ -1,0 +1,69 @@
+Generate exactly three pytest cases after parameter expansion for settle.
+Use this import: from target import settle
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def settle(total, deposit_paid):
+    amount_due = total - deposit_paid
+    if amount_due > 0:
+        return ("CHARGE", amount_due)
+    return ("NONE", 0)
+```
+
+### After Code
+```python
+def settle(total, deposit_paid):
+    amount_due = total - deposit_paid
+    if amount_due > 0:
+        return ("CHARGE", amount_due)
+    elif amount_due < 0:
+        return ("REFUND", -amount_due)
+    return ("NONE", 0)
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/1 function(s) affected, 1 edit(s)
+[INSERTED Elif-Branch] after:L5-L6 | in def settle(total, deposit_paid) > else of `if amount_due > 0`
+    + elif amount_due < 0:
+    +     return ('REFUND', -amount_due)
+[INPUT SLICE] settle: total, deposit_paid (via amount_due)
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The function calculates the difference between a total and a deposit paid (`amount_due`). Previously, if this difference was less than or equal to zero, it returned a "NONE" status with an amount of zero. The change inserts a conditional check specifically for negative differences before the final fallback, returning a "REFUND" status along with the absolute value of the negative difference.
+* **Hypotheses:** The intent is to support transactions where the customer has overpaid (deposit exceeds the total), allowing the system to explicitly calculate and signal a refund rather than treating overpayments the same as exact payments ("NONE").
+* **Unknowns:** Whether downstream callers of `settle` are prepared to handle the new `("REFUND", amount)` return tuple.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`total`, `deposit_paid`) | Before Code Output | After Code Output | Behavior Category |
+| :--- | :--- | :--- | :--- |
+| `(100, 40)` | `("CHARGE", 60)` | `("CHARGE", 60)` | Unchanged Behavior |
+| `(100, 100)` | `("NONE", 0)` | `("NONE", 0)` | Unchanged Behavior |
+| `(100, 150)` | `("NONE", 0)` | `("REFUND", 50)` | Changed Behavior (Boundary/New Case) |
+| `(50.50, 50.50)` | `("NONE", 0)` | `("NONE", 0)` | Unchanged Behavior |
+
+---
+
+### Boundary Cases
+* **Exact Settlement (`total == deposit_paid`):** `amount_due` evaluates to `0`. Both before and after code bypass both conditional checks and return the default zero-amount status. (Unchanged)
+* **Positive Balance (`total > deposit_paid`):** `amount_due` is strictly positive. Both before and after code trigger the first conditional branch and return a charge status. (Unchanged)
+* **Negative Balance / Overpayment (`total < deposit_paid`):** `amount_due` is strictly negative. 
+  * *Before:* Bypassed the positive check and fell through to the default zero-amount status.
+  * *After:* Triggers the newly inserted conditional branch, negating the negative value to return a positive refund amount. (Changed)
+
+---
+
+### Unchanged Behavior
+* Cases where the deposit paid is less than the total (`total > deposit_paid`) continue to produce a charge status with the correct positive difference.
+* Cases where the deposit paid equals the total (`total == deposit_paid`) continue to produce the default status with a zero amount.
+* The local calculation mechanism for determining the numeric difference remains identical.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

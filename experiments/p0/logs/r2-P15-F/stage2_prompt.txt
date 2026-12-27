@@ -1,0 +1,51 @@
+Generate exactly three pytest cases after parameter expansion for valid_password.
+Use this import: from target import valid_password
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def valid_password(password):
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The update removes the `.strip()` method call on the input string and replaces it with Unicode normalization using the Normalization Form C (NFC) scheme via the standard `unicodedata` library. The length check boundary ($8 \le n \le 64$) remains identical.
+* **Hypothesis:** The intent is to ensure that password length validation operates on a canonically standardized text representation rather than a stripped version. This prevents edge cases where leading or trailing whitespace was previously discarded from the length calculation, or where different Unicode code-point sequences representing the same visual character are standardized to a uniform length before validation.
+* **Unknowns:** Whether passwords containing leading or trailing whitespace are now intentionally permitted, and whether the removal of `.strip()` was meant to align with backend authentication requirements where whitespace is significant.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`password`) | Before Behavior (`n = len(password.strip())`) | After Behavior (`n = len(unicodedata.normalize("NFC", password))`) |
+| :--- | :--- | :--- |
+| `"   123456   "` *(length 12, stripped length 6)* | `False` (stripped length 6 is below minimum 8) | `True` (raw length 12 is within $[8, 64]$) |
+| `"abcdefgh"` *(length 8, no whitespace)* | `True` (length 8) | `True` (length 8) |
+| `"é"` (composed, e.g., `U+00E9`, length 1) | `True` or `False` depending on other chars (len = 1) | `True` or `False` depending on other chars (len = 1) |
+
+---
+
+### Boundary Cases
+
+* **Empty or Whitespace-Only Strings:** 
+  * *Before:* Strings consisting entirely of whitespace evaluate to a length of 0 after stripping, returning `False`.
+  * *After:* Whitespace- is preserved, meaning a space-only string of length $\ge 8$ will now return `True` (previously returned `False`).
+* **Length Boundaries (7, 8, 64, 65 characters):** 
+  * *Before & After:* Unchanged. The numeric boundaries strictly validate that the resulting string length falls inclusively between 8 and 64.
+* **Unicode Equivalent Sequences (NFC vs. NFD):**
+  * *Before:* Relied on raw code-point counts, meaning decomposed characters (e.g., base character + combining mark) could count as a length greater than their composed equivalents.
+  * *After:* Normalizes characters to NFC before counting, ensuring that visual characters composed of multiple code points are processed deterministically.
+
+---
+
+### Unchanged Behavior
+* The validation bounds ($8 \le n \le 64$) are syntactically and logically identical.
+* The function signature (`def valid_password(password)`) and return type (`bool`) are unchanged.
+* Inputs that do not feature leading/trailing whitespace and do not rely on character decomposition behavior evaluate identically to the previous implementation.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

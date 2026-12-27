@@ -1,0 +1,60 @@
+Generate exactly three pytest cases after parameter expansion for calc_refund.
+Use this import: from target import calc_refund
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def round_vnd(x):
+    """HALF_UP to 1 VND."""
+    pass
+
+def refund_percent(hours_left):
+    pass
+
+def calc_refund(deposit_paid, hours_left):
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Fact:** The numeric literal returned by the intermediate tier of the refund percentage helper function was changed from `30` to `50` when `hours_left` falls into the 12-to-23-hour window. Consequently, `calc_refund` now calculates a higher partial refund for cancellations occurring between 12 and 24 hours before the scheduled time.
+* **Hypothesis:** The business policy or cancellation tier rules were updated to be more lenient, increasing the mid-tier partial refund rate from 30% to 50%.
+* **Unknowns:** The exact business justification for the percentage change, and whether external documentation or caller expectations have been updated accordingly.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`deposit_paid`, `hours_left`) | Before Code Output | After Code Output | Behavior Change |
+| :--- | :--- | :--- | :--- |
+| `(1000, 15)` | `300` | `500` | Mid-tier refund increased from 30% to 50% |
+| `(1000, 25)` | `1000` | `1000` | Unchanged (full refund tier) |
+| `(1000, 5)` | `0` | `0` | Unchanged (no refund tier) |
+
+---
+
+### Boundary Cases
+
+* **`hours_left = 12`:**
+  * **Observed Code Fact:** This is the lower inclusive boundary for the modified tier. 
+  * **Behavior:** The returned refund percentage and resulting refund amount are now higher (50% instead of 30%).
+* **`hours_left = 23.999...`:**
+  * **Observed Code Fact:** Stays within the modified tier.
+  * **Behavior:** Evaluates to the new 50% refund rate instead of the previous 30% rate.
+* **`hours_left = 24`:**
+  * **Observed Code Fact:** Represents the threshold for the top tier.
+  * **Behavior:** Unchanged; both before and after code return a 100% refund.
+* **`hours_left = 11.999...`:**
+  * **Observed Code Fact:** Falls just below the modified tier boundary.
+  * **Behavior:** Unchanged; both before and after code fall through to the 0% refund tier.
+
+---
+
+### Unchanged Behavior
+* **Observed Code Fact:** 
+  * The top tier (`hours_left >= 24`) continues to yield a 100% refund rate.
+  * The bottom tier (`hours_left < 12`) continues to yield a 0% refund rate.
+  * The rounding mechanism (`round_vnd` using `ROUND_HALF_UP`) and precision handling via `Decimal` remain completely unmodified.
+  * The function signatures and parameter structures for `calc_refund`, `refund_percent`, and `round_vnd` are unchanged.

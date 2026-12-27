@@ -1,0 +1,75 @@
+Generate exactly three pytest cases after parameter expansion for overlaps.
+Use this import: from target import overlaps
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def overlaps(a_start, a_end, b_start, b_end):
+    return a_start <= b_end and b_start <= a_end
+
+
+def count_conflicts(bookings, start, end):
+    return sum(1 for (s, e) in bookings if overlaps(s, e, start, end))
+```
+
+### After Code
+```python
+def overlaps(a_start, a_end, b_start, b_end):
+    return a_start < b_end and b_start < a_end
+
+
+def count_conflicts(bookings, start, end):
+    return sum(1 for (s, e) in bookings if overlaps(s, e, start, end))
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/2 function(s) affected, 1 edit(s)
+[MODIFIED Return] after:L2 | in def overlaps(a_start, a_end, b_start, b_end)
+    - return a_start <= b_end and b_start <= a_end
+    + return a_start < b_end and b_start < a_end
+    • operator `<=` → `<` in `a_start < b_end`
+    • operator `<=` → `<` in `b_start < a_end`
+[INPUT SLICE] overlaps: a_start, a_end, b_start, b_end
+[CALLERS] overlaps ← count_conflicts
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The comparison operators within the helper function responsible for checking interval intersections were changed from inclusive-less-than-or-equal (`<=`) to strict-less-than (`<`). The counting function that consumes this helper remains structurally identical.
+* **Inferred Intent:** To redefine interval overlap semantics from inclusive (touching boundaries count as an overlap) to exclusive (touching boundaries do not count as an overlap, requiring intervals to strictly intersect internally).
+
+---
+
+### Behavior Contrast Table
+
+| Input (`a_start`, `a_end`, `b_start`, `b_end`) | Before Behavior (`overlaps` result) | After Behavior (`overlaps` result) | Description |
+| :--- | :--- | :--- | :--- |
+| `(0, 5, 5, 10)` | `True` | `False` | Adjacent intervals touching at a single point (`5`). |
+| `(0, 5, 4, 10)` | `True` | `True` | Intervals with a partial internal overlap. |
+| `(0, 5, 6, 10)` | `False` | `False` | Disjoint intervals separated by a gap. |
+| `(0, 5, 5, 5)` | `True` | `False` | Second interval is a zero-length point at the boundary of the first. |
+
+---
+
+### Boundary Cases
+* **Zero-Length Intervals (Points):** 
+  * *Observed Fact:* When an interval's start and end are equal (e.g., `5, 5`), the strict inequality `<` evaluates to `5 < 5` (False), whereas the previous inclusive inequality evaluated to `5 <= 5` (True).
+  * *Hypothesis:* Zero-length time-points or instantaneous bookings will no longer conflict with adjacent or containing intervals if they land precisely on the edge.
+* **Exact Boundary Contact:** When one interval ends exactly where another begins, it is now treated as non-overlapping.
+
+---
+
+### Unchanged Behavior
+* **Counting Mechanism:** The aggregation logic that iterates over a collection of bookings and tallies the total number of overlaps functions identically (it still sums up boolean results returned by the helper).
+* **Disjoint Intervals:** Intervals that are completely separated with a non-zero gap continue to return `False`.
+* **Strict Containment:** Intervals that fully overlap internally (where one interval is strictly inside another with no boundary contact) continue to return `True`.
+
+---
+
+### Unknowns
+* **Domain Requirements:** It is unknown whether business logic requires touching boundaries to be treated as conflicts (e.g., back-to-back hotel reservations or meetings where one ends as another begins). Therefore, it cannot be determined from the code alone whether this change fixes a bug or introduces one.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

@@ -1,0 +1,47 @@
+Generate exactly three pytest cases after parameter expansion for select_best_discount.
+Use this import: from target import select_best_discount
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def select_best_discount(vip_discount, voucher_discount):
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The comparison operator in the conditional statement governing the discount selection was changed from greater-than-or-equal (`>=`) to strictly greater-than (`>`). 
+* **Hypothesis:** The intent is to prioritize the VIP discount when both discount values are equal, shifting the tie-breaking preference from the voucher to the VIP discount.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`vip_discount`, `voucher_discount`) | Before Behavior | After Behavior |
+| :--- | :--- | :--- |
+| `(10, 10)` | Returns voucher (`"VOUCHER", 10`) | Returns VIP (`"VIP", 10`) |
+| `(10, 15)` | Returns voucher (`"VOUCHER", 15`) | Returns voucher (`"VOUCHER", 15`) |
+| `(15, 10)` | Returns VIP (`"VIP", 15`) | Returns VIP (`"VIP", 15`) |
+
+---
+
+### Boundary Cases
+* **Equal Discounts (`vip_discount == voucher_discount`):** 
+  * *Before:* Evaluated to true, resulting in the selection of the voucher discount.
+  * *After:* Evaluates to false, resulting in the fallback selection of the VIP discount.
+* **Strict Inequalities (`vip_discount != voucher_discount`):** 
+  * *Before & After:* Both versions yield identical outcomes because strictly higher or lower values bypass the tie condition entirely.
+
+---
+
+### Unchanged Behavior
+* **Distinct Values:** When `vip_discount` and `voucher_discount` are not equal, the function continues to correctly identify and return the numerically larger discount along with its corresponding identifier string (`"VIP"` or `"VOUCHER"`).
+* **Return Types:** The return signature (a tuple containing a string identifier and a numeric value) remains unchanged across all input scenarios.
+
+---
+
+### Unknowns
+* **Business Rationale:** It is unknown *why* the product or system rules require prioritizing VIP discounts over vouchers in the event of a tie.
+* **Downstream Impact:** It is unknown how downstream checkout, pricing, or logging systems handle the shift in tie-breaking behavior.

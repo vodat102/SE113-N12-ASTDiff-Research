@@ -1,0 +1,43 @@
+Generate exactly three pytest cases after parameter expansion for late_checkout_fee.
+Use this import: from target import late_checkout_fee
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def late_checkout_rate(hour, minute=0):
+    t = hour * 60 + minute
+    if t < 12 * 60:
+        return 0
+    elif t <= 15 * 60:
+        return 30
+    elif t <= 18 * 60:
+        return 50
+    return 100
+
+
+def late_checkout_fee(nightly_rate, hour, minute=0):
+    return nightly_rate * late_checkout_rate(hour, minute) // 100
+```
+
+### After Code
+```python
+def late_checkout_rate(hour, minute=0):
+    t = hour * 60 + minute
+    if t <= 12 * 60:
+        return 0
+    elif t <= 15 * 60:
+        return 30
+    elif t <= 18 * 60:
+        return 50
+    return 100
+
+
+def late_checkout_fee(nightly_rate, hour, minute=0):
+    return nightly_rate * late_checkout_rate(hour, minute) // 100
+```
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

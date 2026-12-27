@@ -1,0 +1,27 @@
+### Inferred Intent
+* **Observed Code Facts:** The set of permitted destination states reachable from the `"RESERVED"` source state in the global `ALLOWED` mapping was modified to exclude `"OUT_OF_SERVICE"`. 
+* **Hypothesis:** The intent—explicitly documented by the added comment referencing ticket "BR-65"—is to enforce a business rule stating that a room in the `"RESERVED"` state can no longer transition directly into maintenance (`"OUT_OF_SERVICE"`); it must presumably be unassigned/made available first. Because `can_transition` relies directly on the `ALLOWED` global dictionary, this validation rule change immediately restricts the function's evaluation.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`src`, `dst`) | Before Behavior (Allowed?) | After Behavior (Allowed?) |
+| :--- | :--- | :--- |
+| `("RESERVED", "OUT_OF_SERVICE")` | `True` | `False` |
+| `("RESERVED", "AVAILABLE")` | `True` | `True` |
+| `("RESERVED", "OCCUPIED")` | `True` | `True` |
+| `("AVAILABLE", "OUT_OF_SERVICE")` | `True` | `True` |
+
+---
+
+### Boundary Cases
+* **Transitioning to/from unknown states:** If either `src` or `dst` is an unmapped string (e.g., `("UNKNOWN", "AVAILABLE")` or `("RESERVED", "UNKNOWN")`), `ALLOWED.get(src, set())` safely evaluates to an empty set, resulting in `False` both before and after the change (Unknown: whether stricter input validation is expected for invalid state strings).
+* **Self-transitions:** Moving from a state to itself (e.g., `("RESERVED", "RESERVED")`) evaluates to `False` both before and after, as self-states are omitted from the destination sets.
+
+---
+
+### Unchanged Behavior
+* All state transitions originating from states other than `"RESERVED"` (i.e., `"AVAILABLE"`, `"OCCUPIED"`, `"CLEANING"`, and `"OUT_OF_SERVICE"`) evaluate identically to the prior implementation.
+* The exception-raising behavior of the dependent `transition` function remains structurally unchanged, though it will now trigger `IllegalStateTransition` for the newly forbidden `("RESERVED", "OUT_OF_SERVICE")` input pair.
+* The lookup mechanism (`dict.get` with a fallback `set()`) and boolean return type of `can_transition` are preserved.

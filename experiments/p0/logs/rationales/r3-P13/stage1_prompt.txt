@@ -1,0 +1,29 @@
+Review the change for settle. Summarize the inferred intent, a behavior contrast table with concrete inputs, boundary cases, and unchanged behavior.
+Distinguish observed code facts from hypotheses. Mark unknowns. Do not copy function bodies, source fragments or the diff into the answer. Do not write tests.
+
+### Before Code
+```python
+def settle(total, deposit_paid):
+    amount_due = total - deposit_paid
+    if amount_due > 0:
+        return ("CHARGE", amount_due)
+    return ("NONE", 0)
+```
+
+### After Code
+```python
+def settle(total, deposit_paid):
+    amount_due = total - deposit_paid
+    if amount_due > 0:
+        return ("CHARGE", amount_due)
+    elif amount_due < 0:
+        return ("REFUND", -amount_due)
+    return ("NONE", 0)
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/1 function(s) affected, 1 edit(s)
+[INSERTED Elif-Branch] after:L5-L6 | in def settle(total, deposit_paid) > else of `if amount_due > 0`
+    + elif amount_due < 0:
+    +     return ('REFUND', -amount_due)
+[INPUT SLICE] settle: total, deposit_paid (via amount_due)

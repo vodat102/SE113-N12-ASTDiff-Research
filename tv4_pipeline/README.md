@@ -43,6 +43,7 @@ Run policy:
 - **No overwriting.** `--live` refuses to start if the output folder already holds results; use `--resume`, or a new `--out-root` for a new batch.
 - **Same configuration on `--resume`.** Model, temperature, thinking level, token limits, timeout, retry policy, and the hashes of the plan, inputs, prompts and prompt-building code must match `run_config.json`.
 - **No re-sampling.** Only missing slots and transient, quota or configuration errors are tried again. A truncated or blocked response, a response without a code block, or a response still empty after 4 attempts is final (`error_class: "response"`).
+- **Pacing.** Live requests start at least 4.5 s apart (`--min-interval`), below 15 requests per minute. It does not change prompts or model settings and may differ on `--resume`.
 - **Early stop (exit code 3).** The run stops, leaving the other slots untouched, when the quota is exhausted, on a key/model/request error, or after 3 consecutive slots with transient failures.
 - **Smoke test.** A live trial must not be part of P0: use `--limit 3 --out-root _tmp_p0_smoke` (ignored by Git).
 

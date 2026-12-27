@@ -1,0 +1,81 @@
+Generate exactly three pytest cases after parameter expansion for validate_nightly.
+Use this import: from target import validate_nightly
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+from datetime import date
+
+
+def nights_between(check_in, check_out):
+    return (date.fromisoformat(check_out) - date.fromisoformat(check_in)).days
+
+
+def validate_nightly(check_in, check_out):
+    nights = nights_between(check_in, check_out)
+    if nights < 1 or nights > 28:
+        return False
+    return True
+```
+
+### After Code
+```python
+from datetime import date
+
+
+def nights_between(check_in, check_out):
+    return (date.fromisoformat(check_out) - date.fromisoformat(check_in)).days
+
+
+def validate_nightly(check_in, check_out):
+    """NIGHTLY stay: 1..30 nights (BR-03)."""
+    nights = nights_between(check_in, check_out)
+    if nights < 1 or nights > 30:
+        return False
+    return True
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/2 function(s) affected, 1 edit(s)
+[MODIFIED If-Condition] after:L11 | in def validate_nightly(check_in, check_out)
+    - if nights < 1 or nights > 28
+    + if nights < 1 or nights > 30
+    • constant 28 → 30 in `nights > 30`
+[INPUT SLICE] validate_nightly: check_in, check_out (via nights)
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The maximum allowable duration for a nightly stay validation (`validate_nightly`) was increased from 28 nights to 30 nights. A docstring was added referencing a business rule (`BR-03`).
+* **Hypothesis:** The business requirements for "nightly" stays changed to allow monthly or 30-day extended stays instead of the previous 4-week (28-day) limit.
+* **Unknowns:** Whether upstream booking systems or downstream pricing logic are prepared to handle 29- and 30-night stays correctly.
+
+---
+
+### Behavior Contrast Table
+
+| Scenario / Input (`check_in`, `check_out`) | Before Behavior | After Behavior |
+| :--- | :--- | :--- |
+| **28-night stay** | Valid (`True`) | Valid (`True`) |
+| **29-night stay** | Invalid (`False`) | Valid (`True`) |
+| **30-night stay** | Invalid (`False`) | Valid (`True`) |
+| **31-night stay** | Invalid (`False`) | Invalid (`False`) |
+
+---
+
+### Boundary Cases
+* **Lower Bound (Unchanged):** Exactly 1 night remains valid; 0 or fewer nights remain invalid.
+* **New Upper Bound:** Exactly 30 nights transitions from invalid to valid.
+* **New Out-of-Bounds:** 31 nights transitions to the new invalid rejection threshold.
+
+---
+
+### Unchanged Behavior
+* Stays shorter than 1 night (0 nights, or negative durations where `check_out` precedes `check_in`) continue to return `False`.
+* ISO format date string parsing behavior and errors remain identical.
+* The helper function calculating the day difference between dates remains unmodified.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

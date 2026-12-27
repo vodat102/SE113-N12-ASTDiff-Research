@@ -1,0 +1,98 @@
+Generate exactly three pytest cases after parameter expansion for voucher_discount.
+Use this import: from target import voucher_discount
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def round_vnd(x):
+    """HALF_UP to 1 VND."""
+    return int(Decimal(x).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def voucher_discount(room_charge, kind, value, max_discount=None):
+    if kind == "PERCENT":
+        d = round_vnd(Decimal(room_charge) * Decimal(value) / 100)
+    else:
+        d = value
+    return min(d, room_charge)
+```
+
+### After Code
+```python
+from decimal import Decimal, ROUND_HALF_UP
+
+
+def round_vnd(x):
+    """HALF_UP to 1 VND."""
+    return int(Decimal(x).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def voucher_discount(room_charge, kind, value, max_discount=None):
+    if kind == "PERCENT":
+        d = round_vnd(Decimal(room_charge) * Decimal(value) / 100)
+        if max_discount is not None:
+            d = min(d, max_discount)
+    else:
+        d = value
+    return min(d, room_charge)  # BR-43: never exceed room charge
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/2 function(s) affected, 1 edit(s)
+[INSERTED If-Branch] after:L12-L13 | in def voucher_discount(room_charge, kind, value, max_discount=None) > if kind == 'PERCENT'
+    + if max_discount is not None:
+    +     d = min(d, max_discount)
+[INPUT SLICE] voucher_discount: room_charge, kind, value, max_discount (via d)
+
+### Behavior Rationale
+### Inferred Intent
+The intent of the change is to introduce a capping mechanism for percentage-based vouchers by utilizing the already existing `max_discount` parameter. Previously, `max_discount` was accepted in the function signature but entirely unused within the function body. The update ensures that when the voucher type is set to percentage (`PERCENT`), the calculated discount cannot exceed the specified maximum discount threshold, while maintaining the final safeguard that the discount never exceeds the total room charge.
+
+---
+
+### Behavior Contrast Table
+
+| Case / Scenario | Inputs (`room_charge`, `kind`, `value`, `max_discount`) | Before Code Behavior | After Code Behavior |
+| :--- | :--- | :--- | :--- |
+| **Percentage below cap** | `1000000`, `"PERCENT"`, `10`, `200000` | Returns `100000` (10% of room charge) | Returns `100000` (unchanged, below cap) |
+| **Percentage exceeding cap** | `1000000`, `"PERCENT"`, `20`, `100000` | Returns `200000` (20% of room charge) | Returns `100000` (clamped to `max_discount`) |
+| **Percentage with `max_discount` omitted** | `1000000`, `"PERCENT"`, `20`, `None` | Returns `200000` | Returns `200000` (cap ignored when `None`) |
+
+---
+
+### Boundary Cases
+
+* **`max_discount` equal to calculated percentage discount:** The calculated discount equals the cap; the function returns the capped value without modification.
+* **`max_discount` is `None`:** The boundary condition for `max_discount is not None` evaluates to false, completely bypassing the new clamping logic for percentage discounts.
+* **Percentage discount capped below room charge vs. exceeding room charge:** 
+  * If the cap is lower than the room charge, the intermediate percentage discount is limited by the cap, then returned.
+  * If the cap is higher than the room charge, the final `min(d, room_charge)` safeguard still correctly limits the output to the room charge.
+
+---
+
+### Unchanged Behavior
+
+* **Fixed/Absolute vouchers (`kind != "PERCENT"`):** Vouchers of non-percentage types completely ignore the `max_discount` parameter (behavior remains returning the raw `value`, bounded only by the room charge).
+* **Final room charge ceiling:** The ultimate return statement, which bounds the discount by the `room_charge`, applies identically before and after the change.
+* **Rounding logic:** The `round_vnd` function execution for percentage calculations remains unmodified.
+
+---
+
+### Fact vs. Hypothesis
+
+* **Observed Code Facts:**
+  * The `max_discount` parameter was previously unused in the function body and is now referenced when `kind == "PERCENT"`.
+  * A conditional check verifies if `max_discount is not None` before applying a minimum function between the calculated percentage discount and `max_discount`.
+  * A comment referencing `BR-43` was added to the final return statement.
+* **Hypotheses:**
+  * *[Unknown]* Whether fixed-amount vouchers (`kind != "PERCENT"`) are intended to support `max_discount` in future iterations (currently, they still ignore it).
+  * *[Unknown]* Whether `max_discount` can be a negative number or if input validation occurs upstream.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

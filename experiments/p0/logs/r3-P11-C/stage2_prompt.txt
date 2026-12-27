@@ -1,0 +1,76 @@
+Generate exactly three pytest cases after parameter expansion for guest_category.
+Use this import: from target import guest_category
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+from datetime import date
+
+
+def age_at(dob, check_in):
+    b = date.fromisoformat(dob)
+    c = date.fromisoformat(check_in)
+    return c.year - b.year
+
+
+def classify(age):
+    if age < 6:
+        return "INFANT"
+    if age < 12:
+        return "CHILD"
+    return "ADULT"
+
+
+def guest_category(dob, check_in):
+    return classify(age_at(dob, check_in))
+```
+
+### After Code
+```python
+from datetime import date
+
+
+def age_at(dob, check_in):
+    b = date.fromisoformat(dob)
+    c = date.fromisoformat(check_in)
+    age = c.year - b.year
+    if (c.month, c.day) < (b.month, b.day):
+        age -= 1
+    return age
+
+
+def classify(age):
+    if age < 6:
+        return "INFANT"
+    if age < 12:
+        return "CHILD"
+    return "ADULT"
+
+
+def guest_category(dob, check_in):
+    return classify(age_at(dob, check_in))
+```
+
+### Unified Diff
+```diff
+--- before.py
++++ after.py
+@@ -4,7 +4,10 @@
+ def age_at(dob, check_in):
+     b = date.fromisoformat(dob)
+     c = date.fromisoformat(check_in)
+-    return c.year - b.year
++    age = c.year - b.year
++    if (c.month, c.day) < (b.month, b.day):
++        age -= 1
++    return age
+ 
+ 
+ def classify(age):
+```
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

@@ -1,0 +1,52 @@
+Generate exactly three pytest cases after parameter expansion for select_best_discount.
+Use this import: from target import select_best_discount
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def select_best_discount(vip_discount, voucher_discount):
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The comparison operator in the conditional statement governing discount selection was changed from greater-than-or-equal (`>=`) to strictly greater-than (`>`). 
+* **Inferred Intent:** The intent is to prioritize the VIP discount over the voucher discount when both discount values are exactly equal. Previously, a tie resulted in selecting the voucher discount; the change makes the VIP discount the default winner in the event of a tie.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`vip_discount`, `voucher_discount`) | Before Behavior | After Behavior |
+| :--- | :--- | :--- |
+| `(10, 15)` | Returns voucher (`"VOUCHER", 15`) | Returns voucher (`"VOUCHER", 15`) |
+| `(15, 10)` | Returns VIP (`"VIP", 15`) | Returns VIP (`"VIP", 15`) |
+| `(10, 10)` | Returns voucher (`"VOUCHER", 10`) | Returns VIP (`"VIP", 10`) |
+
+---
+
+### Boundary Cases
+
+* **Exact Tie (`vip_discount == voucher_discount`):** 
+  * *Before:* Favored the voucher discount.
+  * *After:* Favored the VIP discount (due to the strict inequality falling through to the alternate return path).
+* **Zero Discounts (`(0, 0)`):** 
+  * *Before:* Selected voucher.
+  * *After:* Selects VIP.
+* **Negative or Floating-Point Values:** 
+  * *Observed Code Facts:* The logic uses standard numerical comparison operators. 
+  * *Unknowns:* Whether negative numbers or floating-point precision issues (e.g., rounding) have business meaning in this context.
+
+---
+
+### Unchanged Behavior
+
+* When `voucher_discount` is strictly greater than `vip_discount`, the output continues to select the voucher discount with its corresponding value.
+* When `vip_discount` is strictly greater than `voucher_discount`, the output continues to select the VIP discount with its corresponding value.
+* The structure and types of the return values (a tuple containing a string identifier and a numeric discount amount) remain identical.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

@@ -1,0 +1,52 @@
+Generate exactly three pytest cases after parameter expansion for can_transition.
+Use this import: from target import can_transition
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+class IllegalStateTransition:
+    pass
+
+def can_transition(src, dst):
+    pass
+
+def transition(src, dst):
+    pass
+```
+
+### Behavior Rationale
+Based on the provided code, diff, and metadata, here is a review of the change for `can_transition`.
+
+### 1. Inferred Intent
+* **Observed Code Facts:** The allowed destination states dictionary (`ALLOWED`) was modified for the `"RESERVED"` source state by removing `"OUT_OF_SERVICE"`. The function `can_transition` queries this global dictionary.
+* **Hypothesis:** According to the added comment referencing `BR-65`, the intent is to enforce a business rule stating that a room in the `"RESERVED"` state can no longer transition directly to `"OUT_OF_SERVICE"` (maintenance) without first being unassigned (transitioning to `"AVAILABLE"` or `"OCCUPIED"`).
+
+---
+
+### 2. Behavior Contrast Table
+
+| Input (`src`, `dst`) | Before Behavior | After Behavior |
+| :--- | :--- | :--- |
+| `("RESERVED", "OUT_OF_SERVICE")` | Returns `True` | Returns `False` |
+| `("RESERVED", "AVAILABLE")` | Returns `True` | Returns `True` |
+| `("RESERVED", "OCCUPIED")` | Returns `True` | Returns `True` |
+
+---
+
+### 3. Boundary Cases
+
+* **Direct Transition Block:** Moving from `"RESERVED"` to `"OUT_OF_SERVICE"` is now explicitly blocked (returns `False` / raises `IllegalStateTransition` via `transition`).
+* **Unknown/Invalid States:** If a `src` state not present in the `ALLOWED` mapping is provided, `ALLOWED.get(src, set())` evaluates to an empty set, ensuring the function safely returns `False` for any `dst`. *(Unchanged behavior)*
+
+---
+
+### 4. Unchanged Behavior
+
+* All allowed transitions originating from states other than `"RESERVED"` (`"AVAILABLE"`, `"OCCUPIED"`, `"CLEANING"`, and `"OUT_OF_SERVICE"`) remain completely unchanged.
+* The exception handling mechanism (`IllegalStateTransition`) and the control flow inside `transition` and `can_transition` have identical logic and structure.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

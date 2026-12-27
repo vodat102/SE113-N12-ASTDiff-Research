@@ -1,0 +1,79 @@
+Generate exactly three pytest cases after parameter expansion for valid_password.
+Use this import: from target import valid_password
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+def valid_password(password):
+    n = len(password.strip())
+    return 8 <= n <= 64
+```
+
+### After Code
+```python
+import unicodedata
+
+
+def valid_password(password):
+    n = len(unicodedata.normalize("NFC", password))
+    return 8 <= n <= 64
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/1 function(s) affected, 2 edit(s)
+[MODIFIED Assign] after:L5 | in def valid_password(password)
+    - n = len(password.strip())
+    + n = len(unicodedata.normalize('NFC', password))
+    • attribute `password.strip` → `unicodedata.normalize`
+    • args: added `'NFC'`, `password` in `unicodedata.normalize('NFC', password)`
+[INSERTED Import] after:L1 | in <module>
+    + import unicodedata
+[INPUT SLICE] valid_password: password (via n)
+
+### Behavior Rationale
+### 1. Inferred Intent
+*   **Observed code fact:** The code imports the `unicodedata` module and replaces the `.strip()` method call on the input password with `unicodedata.normalize("NFC", password)` when calculating the length `n`.
+*   **Hypothesis:** The intent is to validate password length based on Unicode normalized characters (NFC form) rather than raw string length, and to stop trimming leading/trailing whitespace from the password before length validation.
+
+---
+
+### 2. Behavior Contrast Table (Concrete Inputs)
+
+| Input Password | Before Code Behavior (`strip` + raw len) | After Code Behavior (`NFC` normalization len) | Explanation |
+| :--- | :--- | :--- | :--- |
+| `"   1234567   "` | `True` (Length becomes 7 after strip? Wait: len `"1234567"` = 7 -> Actually `8 <= 7` is `False`. Let's use a valid one: `"   abcdefgh   "`) $\rightarrow$ Length becomes 8. Returns `True`. | `False` | **Before:** `.strip()` removes spaces, resulting in length 8. <br>**After:** Spaces are preserved, resulting in length > 64 or incorrect length. *(Correction: `"   abcdefgh   "` length is 12, so length is > 8. Let's use `"        ab"`).*<br>**Before:** Strips to `"ab"` (len 2) $\rightarrow$ `False`.<br>**After:** Keeps spaces (len 10) $\rightarrow$ `True`. |
+| `"\u006e\u0303"` (n + combining tilde) | `True` or `False` depending on raw code point count. `len("\u006e\u0303")` is 2. $\rightarrow$ `False`. | `True` (Normalizes to `\u00f1`, length 1). Wait, length 1 is `< 8`, so `False`. Let's use a base character with 8+ combining marks or an NFC composite equivalent. | Normalization changes the string's character count (code points/graphemes vs bytes). NFC converts decomposed characters into precomposed characters, altering `len()`. |
+| `"abcdefghi"` (9 standard ASCII chars) | `True` | `True` | Standard ASCII strings have no leading/trailing whitespace to strip and are already in NFC form. |
+
+---
+
+### 3. Boundary Cases
+
+*   **Leading/Trailing Whitespace:** 
+    *   *Before:* Whitespace was stripped prior to length checks.
+    *   *After:* Whitespace is now included in the length calculation. Passwords with accidental leading or trailing spaces that previously passed or failed due to stripping will now behave differently.
+*   **Unicode Composite vs. Decomposed Characters:**
+    *   *Before:* Length was strictly counted by raw Python string length (code points), which could differ for the same visual string depending on Unicode composition.
+    *   *After:* Strings are normalized to NFC (Normalization Form C), ensuring canonically equivalent strings yield the same length calculation.
+*   **Length Boundaries (8 and 64 characters):**
+    *   The boundary limits (`8 <= n <= 64`) remain numerically identical, but `n` is now derived from normalized text length instead of stripped text length.
+
+---
+
+### 4. Unchanged Behavior
+
+*   The return type remains a boolean (`True` or `False`).
+*   The final conditional check (`8 <= n <= 64`) is syntactically and logically unchanged.
+*   Non-string inputs (if passed) will continue to raise the same type-related exceptions as before when processed by built-in functions (`len`, `unicodedata.normalize`, or `.strip()`).
+
+---
+
+### 5. Unknowns
+*   Whether callers rely on whitespace being automatically stripped from passwords during validation.
+*   The specific character sets or languages the application targets where NFC normalization is strictly required for length constraints.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

@@ -5,6 +5,7 @@ import json
 import platform
 import sys
 import time
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -45,7 +46,23 @@ from p0_arms import (  # noqa: E402
 ABORT_CLASSES = ("quota", "quota_daily", "config")
 MAX_CONSECUTIVE_TRANSIENT_FAILURES = 3
 # Environment fields are recorded but do not block --resume.
-CONFIG_INFO_ONLY = ("created_at", "environment")
+CONFIG_INFO_ONLY = ("created_at", "environment", "min_interval_s")
+# 4.5 s between request starts keeps a run below 15 requests per minute.
+DEFAULT_MIN_INTERVAL_S = 4.5
+
+
+def make_pacer(min_interval_s: float, sleep_fn, clock=time.monotonic):
+    """Return a function that waits until min_interval_s has passed since its previous return."""
+    last: List[float] = []
+
+    def wait() -> None:
+        if last:
+            remaining = min_interval_s - (clock() - last[0])
+            if remaining > 0:
+                sleep_fn(remaining)
+        last[:] = [clock()]
+
+    return wait
 
 
 def _write(path: Path, text: str) -> None:
@@ -160,6 +177,7 @@ def run_p0(
     resume: bool = False,
     temperature: float = P0_DEFAULT_TEMPERATURE,
     thinking_level: Optional[str] = P0_DEFAULT_THINKING_LEVEL,
+    min_interval_s: float = 0.0,
     stage1_max_tokens: int = P0_STAGE_MAX_OUTPUT_TOKENS["stage1_rationale"],
     stage2_max_tokens: int = P0_STAGE_MAX_OUTPUT_TOKENS["stage2_test"],
     timeout: int = P0_DEFAULT_TIMEOUT_S,
@@ -205,6 +223,7 @@ def run_p0(
             "timeout_s": timeout,
             "max_attempts": max_attempts,
             "backoff_s": list(P0_DEFAULT_BACKOFF_SCHEDULE),
+            "min_interval_s": min_interval_s,
             "sha256_lf": {
                 "plan": _file_hash(plan_path),
                 "inputs": _file_hash(inputs_path),
@@ -262,6 +281,8 @@ def run_p0(
         "stage1_prompt_lengths": stage1_prompt_lengths,
     }
 
+    pacer = make_pacer(min_interval_s, sleep_fn) if min_interval_s > 0 else None
+
     def should_abort(result: Dict[str, Any], where: str) -> bool:
         """Update the failure streak and decide whether continuing would only waste slots."""
         nonlocal consecutive_transient
@@ -290,6 +311,7 @@ def run_p0(
             mock_responder=mock_responder,
             client_factory=client_factory,
             sleep_fn=sleep_fn,
+            before_request=pacer,
         )
 
     for slot in selected_rows:
@@ -541,6 +563,12 @@ def main() -> None:
         help="'none' omits the setting, for models without thinking levels",
     )
     ap.add_argument(
+        "--min-interval",
+        type=float,
+        default=DEFAULT_MIN_INTERVAL_S,
+        help="seconds between request starts in live mode (0 disables pacing)",
+    )
+    ap.add_argument(
         "--stage1-max-tokens",
         type=int,
         default=P0_STAGE_MAX_OUTPUT_TOKENS["stage1_rationale"],
@@ -566,6 +594,7 @@ def main() -> None:
             limit=args.limit,
             resume=args.resume,
             temperature=args.temperature,
+            min_interval_s=args.min_interval,
             thinking_level=None if args.thinking_level == "none" else args.thinking_level,
             stage1_max_tokens=args.stage1_max_tokens,
             stage2_max_tokens=args.stage2_max_tokens,

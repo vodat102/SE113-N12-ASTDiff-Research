@@ -1,0 +1,106 @@
+Generate exactly three pytest cases after parameter expansion for guest_category.
+Use this import: from target import guest_category
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### Before Code
+```python
+from datetime import date
+
+
+def age_at(dob, check_in):
+    b = date.fromisoformat(dob)
+    c = date.fromisoformat(check_in)
+    return c.year - b.year
+
+
+def classify(age):
+    if age < 6:
+        return "INFANT"
+    if age < 12:
+        return "CHILD"
+    return "ADULT"
+
+
+def guest_category(dob, check_in):
+    return classify(age_at(dob, check_in))
+```
+
+### After Code
+```python
+from datetime import date
+
+
+def age_at(dob, check_in):
+    b = date.fromisoformat(dob)
+    c = date.fromisoformat(check_in)
+    age = c.year - b.year
+    if (c.month, c.day) < (b.month, b.day):
+        age -= 1
+    return age
+
+
+def classify(age):
+    if age < 6:
+        return "INFANT"
+    if age < 12:
+        return "CHILD"
+    return "ADULT"
+
+
+def guest_category(dob, check_in):
+    return classify(age_at(dob, check_in))
+```
+
+### Syntactic Change Slice (ΔAST)
+# scope: 1/3 function(s) affected, 3 edit(s)
+[MODIFIED Return] after:L10 | in def age_at(dob, check_in)
+    - return c.year - b.year
+    + return age
+    • `c.year - b.year` → `age`
+[INSERTED Assign] after:L7 | in def age_at(dob, check_in)
+    + age = c.year - b.year
+[INSERTED If-Branch] after:L8-L9 | in def age_at(dob, check_in)
+    + if (c.month, c.day) < (b.month, b.day):
+    +     age -= 1
+[INPUT SLICE] age_at: dob, check_in (via age, b, c)
+[CALLERS] age_at ← guest_category
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The change updates the age calculation logic within the helper function that computes a person's age from their date of birth and a check-in date. Previously, the age was derived solely by subtracting the birth year from the check-in year. The updated code introduces a conditional check comparing the month and day of the check-in date against the month and day of the date of birth; if the check-in month and day occur earlier in the calendar year than the birth month and day, the calculated age is decremented by one. The classification thresholds and the top-level categorization function remain structurally identical.
+* **Hypothesis:** The intent is to fix an imprecise age calculation bug. Subtracting years alone overestimates a person's age if their birthday has not yet occurred in the current check-in year, which could lead to incorrect guest categorization (e.g., classifying a 5-year-old as a 6-year-old child).
+* **Unknowns:** Whether the system requires accounting for leap years or specific timezone/calendar variations is unknown, as standard ISO date parsing is used without explicit timezone handling.
+
+---
+
+### Behavior Contrast Table
+
+| Behavior State | Input (`dob`, `check_in`) | Before Output | After Output | Notes / Reason |
+| :--- | :--- | :--- | :--- | :--- |
+| **Exact Birthday** | `"2018-06-15"`, `"2024-06-15"` | `"CHILD"` (Age 6) | `"CHILD"` (Age 6) | Birthday has occurred; year difference matches exact age. |
+| **Before Birthday** | `"2018-06-16"`, `"2024-06-15"` | `"CHILD"` (Age 6) | `"INFANT"` (Age 5) | Before birthday in check-in year; age drops by 1, changing category. |
+| **After Birthday** | `"2018-06-14"`, `"2024-06-15"` | `"CHILD"` (Age 6) | `"CHILD"` (Age 6) | After birthday in check-in year; age remains 6. |
+
+---
+
+### Boundary Cases
+
+* **One Day Before Birthday:** Check-in occurs on June 14 for someone born on June 15. The month/day comparison evaluates to false, so the age is simply the year difference.
+* **Birthday Day:** Check-in occurs on June 15 for someone born on June 15. The month/day comparison evaluates to false (`(6, 15) < (6, 15)` is false), meaning no decrement occurs, correctly reflecting that the person has reached their age for the year.
+* **One Day After Birthday:** Check-in occurs on June 16 for someone born on June 15. The month/day comparison evaluates to false, leaving the year difference unchanged.
+* **Category Threshold Boundaries (Age 5 to 6, Age 11 to 12):** Inputs where the year-only subtraction previously placed a guest across a category boundary (like INFANT to CHILD, or CHILD to ADULT) before their actual birthday will now correctly evaluate to the lower category.
+
+---
+
+### Unchanged Behavior
+
+* **Classification Thresholds:** The numerical cutoffs in the classification logic (< 6 for "INFANT", < 12 for "CHILD", and 12+ for "ADULT") are completely unchanged.
+* **Output Labels:** The returned string categories ("INFANT", "CHILD", "ADULT") remain identical.
+* **Input Parsing:** Dates continue to be parsed strictly from ISO format strings (`YYYY-MM-DD`).
+* **Function Signatures:** Publicly exposed functions (`guest_category`, `age_at`, `classify`) retain their exact parameter names and order.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

@@ -5,7 +5,7 @@ import os
 import re
 import sys
 import time
-from typing import Dict, Any, List, Optional, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence
 
 try:
     from google import genai
@@ -710,6 +710,7 @@ def call_llm_p0(
     mock_responder: Optional[Any] = None,
     client_factory: Optional[Any] = None,
     sleep_fn: Any = time.sleep,
+    before_request: Optional[Callable[[], None]] = None,
 ) -> Dict[str, Any]:
     """Call Gemini API (or explicit offline mock) for P0 with per-attempt metadata.
 
@@ -840,6 +841,9 @@ def call_llm_p0(
             "error": None,
             "error_class": None,
         }
+        if before_request is not None:
+            before_request()  # client-side pacing, not counted in elapsed_ms
+            record["started_at"] = utc_now_iso()
         t0 = time.monotonic()
         response_text = ""
         try:

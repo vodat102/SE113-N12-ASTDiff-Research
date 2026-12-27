@@ -1,0 +1,45 @@
+Generate exactly three pytest cases after parameter expansion for settle.
+Use this import: from target import settle
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+### After Signatures and Docstrings
+```python
+def settle(total, deposit_paid):
+    pass
+```
+
+### Behavior Rationale
+### Inferred Intent
+* **Observed Code Facts:** The function `settle` calculates the difference between `total` and `deposit_paid`. Previously, it only handled cases where the balance was strictly positive (returning a charge) or non-positive (falling back to a zero balance/no action). The change introduces an explicit intermediate condition for when the calculated balance is negative, returning a refund tuple with the absolute value of the difference.
+* **Hypotheses:** The system previously lacked the ability to process overpayments or deposits that exceeded the total cost. The intent is to support financial refunds when a customer pays more than the total amount due.
+* **Unknowns:** Whether callers of this function are prepared to handle the new `"REFUND"` return tag and structure, or if this introduces breaking changes upstream.
+
+---
+
+### Behavior Contrast Table
+
+| Input (`total`, `deposit_paid`) | Before Behavior | After Behavior | Classification |
+| :--- | :--- | :--- | :--- |
+| `(100, 40)` | Returns `("CHARGE", 60)` | Returns `("CHARGE", 60)` | Unchanged Behavior |
+| `(100, 100)` | Returns `("NONE", 0)` | Returns `("NONE", 0)` | Unchanged Behavior |
+| `(100, 150)` | Returns `("NONE", 0)` | Returns `("REFUND", 50)` | Changed Behavior |
+| `(50, 50.01)` | Returns `("NONE", 0)` | Returns `("REFUND", 0.01)` | Boundary Case (Precision) |
+| `(50, 50)` | Returns `("NONE", 0)` | Returns `("NONE", 0)` | Boundary Case (Exact Zero) |
+
+---
+
+### Boundary Cases
+* **Zero Difference (`total == deposit_paid`):** Results in a balanced state, maintaining the unchanged behavior of returning a zero-value status (`"NONE", 0`).
+* **Sub-cent Overpayments / Floating Point Precision:** A deposit exceeding the total by a fractional amount correctly triggers the refund branch, negating the negative difference to return a positive refund amount.
+
+---
+
+### Unchanged Behavior
+* **Positive Balances (`total > deposit_paid`):** When the deposit paid is less than the total, the function continues to calculate the positive remainder and returns the charge action with the correct amount due.
+* **Exact Zero Balances:** When the deposit precisely matches the total, the logic bypasses both conditional checks and falls through to return the default zero-balance status.
+
+Focus each test on a single behavior. Call only the target production function.
+Give every assertion an explanatory message. Use named expected values and avoid numeric literals in assertions.
+Avoid conditional logic, loops and comprehensions in test bodies.

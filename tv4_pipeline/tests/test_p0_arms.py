@@ -591,3 +591,35 @@ def test_request_summary_ignores_propagated_failures(tmp_path, api_key):
     stats, out, _ = _live(tmp_path, lambda p: _response("cut", "MAX_TOKENS"), arms=("E", "F", "G"))
     assert stats["stage1_failed"] == 1
     assert summarize(out / "requests.jsonl")["groups"]["total"]["calls"] == 1
+
+
+def test_pacer_spaces_request_starts():
+    now, slept = [100.0], []
+
+    def sleep(seconds):
+        slept.append(round(seconds, 3))
+        now[0] += seconds
+
+    wait = run_p0.make_pacer(4.5, sleep, clock=lambda: now[0])
+    wait()
+    now[0] += 1.0  # the request took 1 s
+    wait()
+    now[0] += 6.0  # slower than the interval: no extra wait
+    wait()
+    assert slept == [3.5]
+
+
+def test_pacing_covers_every_attempt_and_may_change_on_resume(tmp_path, api_key):
+    calls = []
+
+    def fn(prompt):
+        calls.append(prompt)
+        if len(calls) == 1:
+            raise RuntimeError("503 UNAVAILABLE")
+        return _good(prompt)
+
+    stats, _, slept = _live(tmp_path, fn, arms=("A", "B"), limit=1, min_interval_s=4.5)
+    assert stats["generated"] == 1
+    assert len(slept) == 2 and 5 in slept  # one back-off, one pacing wait before the second attempt
+    stats, _, _ = _live(tmp_path, _good, arms=("A", "B"), resume=True, min_interval_s=0)
+    assert (stats["skipped_resume"], stats["generated"]) == (1, 1)
