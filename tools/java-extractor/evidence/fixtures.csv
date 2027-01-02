@@ -1,0 +1,41 @@
+﻿id,test,result
+T01,Đổi biên so sánh,PASS
+T02,Đổi hằng số ngưỡng,PASS
+T03,Chèn nhánh bảo vệ,PASS
+T04,Bỏ nhánh bảo vệ,PASS
+T05,"Định dạng, Javadoc và chú thích",PASS
+T06,Không thay đổi,PASS
+T07,Chỉ sửa một overload,PASS
+T08,Hàm gọi cùng lớp,PASS
+T09,Lời gọi mơ hồ cùng số đối số,PASS
+T10,Lớp thành viên lồng nhau,PASS
+T11,Constructor,PASS
+T12,Bản ghi và constructor rút gọn,PASS
+T13,Thay tên phương thức,PASS
+T14,Đổi kiểu tham số,PASS
+T15,Thay kiểu trả về,PASS
+T16,Sửa biến thành viên,PASS
+T17,Thay đổi import,PASS
+T18,Cắt lát qua hai biến cục bộ,PASS
+T19,Giữ điều kiện bao quanh,PASS
+T20,Chèn hàm mới,PASS
+T21,Xóa phương thức,PASS
+T22,Lỗi cú pháp ở After,PASS
+T23,Trùng chữ ký cú pháp,PASS
+T24,Đổi dấu toán tử trong biểu thức lồng,PASS
+T25,Thay đối số ở cùng vị trí,PASS
+T26,Nối điều kiện vào biểu thức dài,PASS
+T27,Vòng lặp và toán tử hậu tố,PASS
+T28,Thay lời gọi có receiver,PASS
+T29,Tham số varargs,PASS
+T30,Biểu thức switch Java 21,PASS
+T31,Lambda trong phương thức,PASS
+T32,Tham số generic có dấu phẩy,PASS
+T33,"CRLF, tab, emoji trước toán tử",PASS
+T34,Giữ khoảng trắng có nghĩa trong chuỗi,PASS
+T35,Đổi thứ tự hàm,PASS
+T36,Ghi nhận thay đổi ngoài phạm vi hàm,PASS
+T37,Chỉ ghi nhận thân lớp ẩn danh trong hàm bao,PASS
+T38,Thêm phương thức trong interface,PASS
+T39,Thay toán tử gán,PASS
+T40,Cùng cây sau thay đổi kết thúc dòng,PASS

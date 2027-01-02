@@ -1,0 +1,365 @@
+{
+  "changed_functions": [
+    "Rates.added()",
+    "Rates.fee(int)",
+    "Rates.free(int)",
+    "Rates.limit()",
+    "Rates.retired()"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "Rates.added()": {
+      "params": [],
+      "via": []
+    },
+    "Rates.fee(int)": {
+      "params": [
+        "n"
+      ],
+      "via": []
+    },
+    "Rates.free(int)": {
+      "params": [
+        "n"
+      ],
+      "via": []
+    },
+    "Rates.limit()": {
+      "params": [],
+      "via": []
+    },
+    "Rates.retired()": {
+      "params": [],
+      "via": []
+    }
+  },
+  "callers": {
+    "Rates.added()": [],
+    "Rates.fee(int)": [],
+    "Rates.free(int)": [],
+    "Rates.limit()": [],
+    "Rates.retired()": []
+  },
+  "edits": [
+    {
+      "op": "INSERTED",
+      "kind": "MethodDeclaration",
+      "function": "Rates.added()",
+      "path": "Rates.added() > method",
+      "details": [],
+      "elif_": false,
+      "before_lines": "",
+      "before_range": null,
+      "before_src": null,
+      "before_guards": [],
+      "after_lines": "L9",
+      "after_range": [
+        9,
+        5,
+        9,
+        19
+      ],
+      "after_src": "void added() {}",
+      "after_guards": []
+    },
+    {
+      "op": "INSERTED",
+      "kind": "IfStmt",
+      "function": "Rates.fee(int)",
+      "path": "Rates.fee(int) > method > body > statements[0]",
+      "details": [],
+      "elif_": false,
+      "before_lines": "",
+      "before_range": null,
+      "before_src": null,
+      "before_guards": [],
+      "after_lines": "L7",
+      "after_range": [
+        7,
+        22,
+        7,
+        43
+      ],
+      "after_src": "if (free(n)) return 0;",
+      "after_guards": []
+    },
+    {
+      "op": "MODIFIED",
+      "kind": "Operator",
+      "function": "Rates.free(int)",
+      "path": "Rates.free(int) > method > body > statements[0] > expression",
+      "details": [
+        "Operator: < -> <="
+      ],
+      "elif_": false,
+      "before_lines": "L2",
+      "before_range": [
+        2,
+        36,
+        2,
+        36
+      ],
+      "before_src": "<",
+      "before_guards": [],
+      "after_lines": "L2",
+      "after_range": [
+        2,
+        36,
+        2,
+        37
+      ],
+      "after_src": "<=",
+      "after_guards": []
+    },
+    {
+      "op": "MODIFIED",
+      "kind": "IntegerLiteralExpr",
+      "function": "Rates.limit()",
+      "path": "Rates.limit() > method > body > statements[0] > expression",
+      "details": [
+        "IntegerLiteralExpr: 2 -> 3"
+      ],
+      "elif_": false,
+      "before_lines": "L5",
+      "before_range": [
+        5,
+        26,
+        5,
+        26
+      ],
+      "before_src": "2",
+      "before_guards": [],
+      "after_lines": "L8",
+      "after_range": [
+        8,
+        26,
+        8,
+        26
+      ],
+      "after_src": "3",
+      "after_guards": []
+    },
+    {
+      "op": "DELETED",
+      "kind": "MethodDeclaration",
+      "function": "Rates.retired()",
+      "path": "Rates.retired() > method",
+      "details": [],
+      "elif_": false,
+      "before_lines": "L6",
+      "before_range": [
+        6,
+        5,
+        6,
+        21
+      ],
+      "before_src": "void retired() {}",
+      "before_guards": [],
+      "after_lines": "",
+      "after_range": null,
+      "after_src": null,
+      "after_guards": []
+    }
+  ],
+  "methods": {
+    "Rates.added()": {
+      "operation": "INSERTED",
+      "before": null,
+      "after": {
+        "range": [
+          9,
+          5,
+          9,
+          19
+        ],
+        "parameters": [],
+        "calls": [],
+        "callers": [],
+        "ambiguous_callers": [],
+        "operators": [],
+        "input_slice": {
+          "params": [],
+          "via": []
+        }
+      }
+    },
+    "Rates.fee(int)": {
+      "operation": "MODIFIED",
+      "before": {
+        "range": [
+          4,
+          5,
+          4,
+          32
+        ],
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int"
+          }
+        ],
+        "calls": [],
+        "callers": [],
+        "ambiguous_callers": [],
+        "operators": [],
+        "input_slice": {
+          "params": [],
+          "via": []
+        }
+      },
+      "after": {
+        "range": [
+          7,
+          5,
+          7,
+          55
+        ],
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int"
+          }
+        ],
+        "calls": [
+          {
+            "name": "free",
+            "arity": 1,
+            "line": 7,
+            "scope": null
+          }
+        ],
+        "callers": [],
+        "ambiguous_callers": [],
+        "operators": [],
+        "input_slice": {
+          "params": [
+            "n"
+          ],
+          "via": []
+        }
+      }
+    },
+    "Rates.free(int)": {
+      "operation": "MODIFIED",
+      "before": {
+        "range": [
+          2,
+          5,
+          2,
+          43
+        ],
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int"
+          }
+        ],
+        "calls": [],
+        "callers": [],
+        "ambiguous_callers": [
+          "Rates.free(String)"
+        ],
+        "operators": [
+          "<"
+        ],
+        "input_slice": {
+          "params": [
+            "n"
+          ],
+          "via": []
+        }
+      },
+      "after": {
+        "range": [
+          2,
+          5,
+          2,
+          44
+        ],
+        "parameters": [
+          {
+            "name": "n",
+            "type": "int"
+          }
+        ],
+        "calls": [],
+        "callers": [],
+        "ambiguous_callers": [
+          "Rates.fee(int)",
+          "Rates.free(String)"
+        ],
+        "operators": [
+          "<="
+        ],
+        "input_slice": {
+          "params": [
+            "n"
+          ],
+          "via": []
+        }
+      }
+    },
+    "Rates.limit()": {
+      "operation": "MODIFIED",
+      "before": {
+        "range": [
+          5,
+          5,
+          5,
+          29
+        ],
+        "parameters": [],
+        "calls": [],
+        "callers": [],
+        "ambiguous_callers": [],
+        "operators": [],
+        "input_slice": {
+          "params": [],
+          "via": []
+        }
+      },
+      "after": {
+        "range": [
+          8,
+          5,
+          8,
+          29
+        ],
+        "parameters": [],
+        "calls": [],
+        "callers": [],
+        "ambiguous_callers": [],
+        "operators": [],
+        "input_slice": {
+          "params": [],
+          "via": []
+        }
+      }
+    },
+    "Rates.retired()": {
+      "operation": "DELETED",
+      "before": {
+        "range": [
+          6,
+          5,
+          6,
+          21
+        ],
+        "parameters": [],
+        "calls": [],
+        "callers": [],
+        "ambiguous_callers": [],
+        "operators": [],
+        "input_slice": {
+          "params": [],
+          "via": []
+        }
+      },
+      "after": null
+    }
+  },
+  "other_changes": [],
+  "language": "java",
+  "parser": "javaparser-core 3.26.3",
+  "schema_version": "1.0"
+}

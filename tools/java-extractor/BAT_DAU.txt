@@ -1,0 +1,45 @@
+TASK 06  •  NHÓM 12  •  31/12/2026
+
+Gói đã chạy kiểm thử. An không cần API key, Docker hay Maven.
+Giải nén vào E:\paper. Gói đã có thư mục con java-extractor.
+
+1. Nếu chỉ muốn xem kết quả, mở Bao_cao_Task06.html bằng Edge.
+2. Để kiểm tra file, mở thư mục có kiem_tra.py, nhập powershell vào thanh địa chỉ rồi Enter.
+   Trong cửa sổ PowerShell, chạy
+
+   py .\kiem_tra.py
+
+   Khi màn hình có TASK06 CHECK OK là đã kiểm tra xong bản tải về.
+   Lệnh này kiểm tra dữ liệu có sẵn. Không cài hay chạy Java.
+
+3. Nếu muốn chạy lại bằng Java, dùng
+
+   java -version
+
+   Nếu hiện JDK 21, tiếp tục bước 4.
+   Nếu máy chưa có Java và muốn cài thêm JDK 21, dùng lệnh sau trong PowerShell
+
+   winget install --id Microsoft.OpenJDK.21 -e
+
+   Mở lại PowerShell ở thư mục java-extractor và kiểm tra java -version.
+   Nếu đã dùng JDK khác cho dự án riêng, không cần gỡ bản đang có. Có thể dừng ở bước 2.
+
+4. Để chạy lại 40 ca và 2 ví dụ có sẵn, dùng
+
+   py .\kiem_tra.py --run
+
+   Kết thúc thành công sẽ hiện TASK06 JAVA REPLAY OK.
+   Nếu muốn xem trực tiếp thay đổi ở bài toán tính phí trả phòng lúc 12 giờ, dùng
+
+   py .\extract.py .\examples\CheckoutBefore.java .\examples\CheckoutAfter.java --json .\checkout.json
+
+5. Tùy chọn nâng cao, có mạng để tải 40 tệp công khai từ GitHub
+
+   py .\fetch.py
+   py .\kiem_tra.py --real
+
+   Dòng cuối cần là TASK06 REAL REPLAY OK. J19 và J20 có dòng legacy JDK visitor: error.
+   Đó là hai hạn chế đã ghi nhận ở bản cũ. Xem cột JavaParser để kiểm tra bản mới.
+
+Giữ các thư mục Task05, P1_Groq, runs cũ và kết quả Gemini riêng. Không chạy API trong Task 06.
+Nếu có sự cố, chỉ cần gửi lại thông báo lỗi của lệnh vừa chạy. Không cung cấp khóa.

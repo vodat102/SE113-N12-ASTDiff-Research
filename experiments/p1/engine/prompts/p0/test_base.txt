@@ -1,0 +1,9 @@
+Generate exactly three pytest cases after parameter expansion for {entry}.
+Use this import: from target import {entry}
+Test the current behavior. Include a boundary case and a stable case.
+Use the supplied context only.
+Do not skip or mark tests as expected failures. Return one Python code block.
+
+{context}
+
+{rules}

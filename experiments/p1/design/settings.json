@@ -1,0 +1,44 @@
+{
+  "release": "P1-20261231-v1",
+  "seed": 1203,
+  "runs": 3,
+  "token_cap": 2048,
+  "input_byte_cap": 16384,
+  "max_attempts": 3,
+  "timeout_s": 90,
+  "price_date": "2026-12-31",
+  "models": {
+    "gemini": {
+      "id": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "reasoning": "minimal",
+      "input": 0.3,
+      "output": 2.5,
+      "temperature": 0,
+      "rpm": 15,
+      "rpd": 500,
+      "tpm": 250000,
+      "tpd": null,
+      "spacing": 6,
+      "day_calls": 55,
+      "day_tokens": null,
+      "minute_tokens": 220000
+    },
+    "groq": {
+      "id": "openai/gpt-oss-120b",
+      "provider": "groq",
+      "reasoning": "low",
+      "input": 0.33,
+      "output": 0.71,
+      "temperature": 0,
+      "rpm": 10,
+      "rpd": 100,
+      "tpm": 8000,
+      "tpd": 200000,
+      "spacing": 22,
+      "day_calls": 55,
+      "day_tokens": 175000,
+      "minute_tokens": 7600
+    }
+  }
+}

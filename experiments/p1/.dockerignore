@@ -1,0 +1,6 @@
+runs
+out
+*.zip
+*.sqlite3*
+.env*
+__pycache__

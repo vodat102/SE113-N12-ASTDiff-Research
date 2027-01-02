@@ -1,0 +1,10 @@
+runs/
+local/
+out/
+__pycache__/
+*.sqlite3*
+*.zip
+*.env*
+*.pyc
+PAUSE.txt
+design/templates.json

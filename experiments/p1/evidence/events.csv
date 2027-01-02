@@ -1,0 +1,18 @@
+﻿record,slot_id,stage,event,attempted,action
+111,gemini-H29-r1-E,rationale,http_503,1,retried successfully
+125,groq-H25-r1-E,guided,input_limit,0,retained as OTHER
+130,groq-H25-r1-D,guided,input_limit,0,retained as OTHER
+170,groq-H30-r1-C,direct,unresolved_delivery,1,retained as OTHER
+363,gemini-H12-r2-G,review,elapsed_over_90s,1,retained
+431,gemini-H02-r2-F,rationale,http_503,1,retried successfully
+498,groq-H12-r2-G,draft,http_429,1,retried successfully
+505,gemini-H02-r2-C,direct,unresolved_delivery,1,retained as OTHER
+600,gemini-H18-r2-C,direct,unresolved_delivery,1,retained as OTHER
+948,groq-H19-r2-G,review,http_429,1,retried successfully
+971,groq-H04-r2-D,rationale,unresolved_delivery,1,retained as OTHER
+976,groq-H30-r2-D,rationale,incomplete_response,1,retained as OTHER
+1031,groq-H25-r2-F,guided,input_limit,0,retained as OTHER
+1036,groq-H25-r2-E,guided,input_limit,0,retained as OTHER
+1093,groq-H25-r3-D,guided,input_limit,0,retained as OTHER
+1096,groq-H25-r3-E,rationale,incomplete_response,1,retained as OTHER
+1153,groq-H04-r3-E,rationale,incomplete_response,1,retained as OTHER

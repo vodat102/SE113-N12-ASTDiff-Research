@@ -1,0 +1,358 @@
+[
+  {
+    "id": "J01",
+    "repo": "apache/commons-collections",
+    "path": "src/main/java/org/apache/commons/collections4/comparators/ComparatorChain.java",
+    "parent": "fa20147591fe2c8545106eaa70d4fccbe54750f4",
+    "commit": "e31092fb972f0d37b810c8618c47d9833fd1b31f",
+    "link": "https://github.com/apache/commons-collections/commit/e31092fb972f0d37b810c8618c47d9833fd1b31f",
+    "before_sha256": "d2794dc55274f58e1e09780d11a1bf8d604c7cebf2aeeb11c65e867f70845e6f",
+    "after_sha256": "6d199de12d4e9e31af87bdefda6b09a7736893850c05363d608198780cc37e0e",
+    "expected": [
+      {
+        "method": "ComparatorChain.setComparator(int,Comparator<E>)",
+        "line": 297,
+        "anchor": "orderingBits.get(index)"
+      }
+    ]
+  },
+  {
+    "id": "J02",
+    "repo": "apache/commons-collections",
+    "path": "src/main/java/org/apache/commons/collections4/map/FixedSizeSortedMap.java",
+    "parent": "4abc176e0217478b8019c0e5c92b582eadae2b40",
+    "commit": "4390163b87f556c3c3c6fff22613d323909e5aa9",
+    "link": "https://github.com/apache/commons-collections/commit/4390163b87f556c3c3c6fff22613d323909e5aa9",
+    "before_sha256": "bcd4d7e926fcdb6fa25c29b9ea0e0efc200ab111d324cef3322f1184ce4f04bc",
+    "after_sha256": "cdf2dfc0defb32f1504ae92679a3f5905fe5c227bfb016cd2ffb3e6d0c8f67b5",
+    "expected": [
+      {
+        "method": "FixedSizeSortedMap.putAll(Map<? extends K, ? extends V>)",
+        "line": 147,
+        "anchor": "!CollectionUtils"
+      }
+    ]
+  },
+  {
+    "id": "J03",
+    "repo": "apache/commons-io",
+    "path": "src/main/java/org/apache/commons/io/input/BoundedReader.java",
+    "parent": "83a7b9879f6fabcf7799bd8e26070c5dafdbb39e",
+    "commit": "9203941daf5bd0a3f713b4c84012d5195e415ad8",
+    "link": "https://github.com/apache/commons-io/commit/9203941daf5bd0a3f713b4c84012d5195e415ad8",
+    "before_sha256": "aeaf0268bd54e6d36845e38707432f1f8fcf5a8296ff2713e6086807a78cb2ad",
+    "after_sha256": "15e2ba22dd614038e20c6d75c2d4d4a939bacb2039f3e8497278ccef31c6854c",
+    "expected": [
+      {
+        "method": "BoundedReader.reset()",
+        "line": 183,
+        "anchor": "markedAt == INVALID"
+      }
+    ]
+  },
+  {
+    "id": "J04",
+    "repo": "apache/commons-io",
+    "path": "src/main/java/org/apache/commons/io/input/UnsynchronizedByteArrayInputStream.java",
+    "parent": "7ae7c1ee24b0a1acf321be32dd4a49f5286ad3a2",
+    "commit": "b10e1312967cb16c1ed5fc2f00dd244177b42593",
+    "link": "https://github.com/apache/commons-io/commit/b10e1312967cb16c1ed5fc2f00dd244177b42593",
+    "before_sha256": "78dd6873d0fafa42ec05a73fb581fd3bc4e2d2bdb2f0a6a834b79583d85c10ca",
+    "after_sha256": "a40dbffc015d97bfbd8d892dda4d4a7b86e98321913d8a1a91956af1a08f2a81",
+    "expected": [
+      {
+        "method": "UnsynchronizedByteArrayInputStream.<init>(byte[],int,int)",
+        "line": 248,
+        "anchor": "(long)"
+      }
+    ]
+  },
+  {
+    "id": "J05",
+    "repo": "apache/commons-lang",
+    "path": "src/main/java/org/apache/commons/lang3/CharSequenceUtils.java",
+    "parent": "937dc1e11176d693355a5578df83195fde3066a2",
+    "commit": "c891c8fe2e7dbb6f73ed3562d9deb8f0e6fa3e47",
+    "link": "https://github.com/apache/commons-lang/commit/c891c8fe2e7dbb6f73ed3562d9deb8f0e6fa3e47",
+    "before_sha256": "e85ec2f2dd65b2a8a25cbb7cc817383f943d4e756fc60fa1b5c94888ea7f5a3a",
+    "after_sha256": "a3d074a2e2b9944fa0a74915c1506d0be10f56ccca038e43160383a5cbc9a0f5",
+    "expected": [
+      {
+        "method": "CharSequenceUtils.indexOf(CharSequence,CharSequence,int)",
+        "line": 110,
+        "anchor": "i == max"
+      }
+    ]
+  },
+  {
+    "id": "J06",
+    "repo": "apache/commons-text",
+    "path": "src/main/java/org/apache/commons/text/matcher/StringMatcher.java",
+    "parent": "a6cbba814422a06a0366468b2346f52aaacf8f3d",
+    "commit": "81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+    "link": "https://github.com/apache/commons-text/commit/81de4f7a7c7d3b13d89edd72d4c4b92aa33e6c81",
+    "before_sha256": "9d0545a8bf6fcdba45a3599cfae70764ff8b5465b8bf9c1cc74f2b6b46fa2255",
+    "after_sha256": "be4dc2c1f6be856732a23a616879edd5f4f6754129746b0b810358cce66bc4bf",
+    "expected": [
+      {
+        "method": "StringMatcher.isMatch(CharSequence,int,int,int)",
+        "line": 146,
+        "anchor": "bufferStart"
+      }
+    ]
+  },
+  {
+    "id": "J07",
+    "repo": "apache/commons-csv",
+    "path": "src/main/java/org/apache/commons/csv/ExtendedBufferedReader.java",
+    "parent": "e4e283337c8284782d64918b34b922bef70fca08",
+    "commit": "eba75e5f1840c960133250aac02b021c84641cd4",
+    "link": "https://github.com/apache/commons-csv/commit/eba75e5f1840c960133250aac02b021c84641cd4",
+    "before_sha256": "591d2f407ac09d5cadb5a6b416e572b4c50cab49e47c72bf71292f4d8b46b814",
+    "after_sha256": "584b36e4d345a89aedd8e974e876ace12eba62ad1599863ec0eab49e04abd09f",
+    "expected": [
+      {
+        "method": "ExtendedBufferedReader.read()",
+        "line": 263,
+        "anchor": "lastChar != UNDEFINED"
+      }
+    ]
+  },
+  {
+    "id": "J08",
+    "repo": "apache/commons-csv",
+    "path": "src/main/java/org/apache/commons/csv/CSVFormat.java",
+    "parent": "7918b27424f4f6ba8e1864f5a17d6306295e29d1",
+    "commit": "ede5379abbbec5333b81383a07d3b2716d56e3df",
+    "link": "https://github.com/apache/commons-csv/commit/ede5379abbbec5333b81383a07d3b2716d56e3df",
+    "before_sha256": "b4d213dd766b7cd209f761a7b3409e10661cd4c1e9aea808c5ab5e7e58afc1c0",
+    "after_sha256": "f6937ccb0a11526beb7ccba9fd02e6dbf69859992860f8a85173985445e25fee",
+    "expected": []
+  },
+  {
+    "id": "J09",
+    "repo": "google/gson",
+    "path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeWriter.java",
+    "parent": "c22b2dcf2a287da45d1d341dc3144cbdfa26fafc",
+    "commit": "fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab",
+    "link": "https://github.com/google/gson/commit/fdb93ae603b2f0fe47a3e510e2e3ede6e159a2ab",
+    "before_sha256": "6724f2ece89128c0ca82d659076f9a6b62aa9f9ec800949049003d206a6d87b2",
+    "after_sha256": "a623544dd61b99ddea6b0ba7004a244c7184698eab11fca0289a5c0ad5b41205",
+    "expected": [
+      {
+        "method": "JsonTreeWriter.value(Number)",
+        "line": 226,
+        "anchor": "instanceof BigDecimal"
+      }
+    ]
+  },
+  {
+    "id": "J10",
+    "repo": "junit-team/junit4",
+    "path": "src/main/java/org/junit/internal/runners/ErrorReportingRunner.java",
+    "parent": "80838a508b8875080c1b59d04f14ebaf74908af0",
+    "commit": "e767bccc69db20942c4f08253c6f957dc12615d3",
+    "link": "https://github.com/junit-team/junit4/commit/e767bccc69db20942c4f08253c6f957dc12615d3",
+    "before_sha256": "2c252b7eb68d1434035f5becbd9c7ae37b26e642f95a335dad010fd4de7be28e",
+    "after_sha256": "af2c379d56a2f846d10928f8d0ab20fb98f8479430f7bf82247cf0eda084a3c6",
+    "expected": [
+      {
+        "method": "ErrorReportingRunner.getDescription()",
+        "line": 40,
+        "anchor": "causes.size()"
+      }
+    ]
+  },
+  {
+    "id": "J11",
+    "repo": "junit-team/junit4",
+    "path": "src/main/java/org/junit/Assert.java",
+    "parent": "a5d205c7956dbed302b3bb5ecde5ba4299f0b646",
+    "commit": "b6cfd1e3d736cc2106242a8be799615b472c7fec",
+    "link": "https://github.com/junit-team/junit4/commit/b6cfd1e3d736cc2106242a8be799615b472c7fec",
+    "before_sha256": "e5d5a111c286d387455747d825b8436d54b13d651995fd46d732327d00f772d6",
+    "after_sha256": "fc19ffe95f565ab6c8702ac40accb91c7caaa6b98e4dd3f6d53f2ea0193f3e7b",
+    "expected": [
+      {
+        "method": "Assert.assertNotEquals(String,float,float,float)",
+        "line": 599,
+        "anchor": "Float.valueOf(actual)"
+      }
+    ]
+  },
+  {
+    "id": "J12",
+    "repo": "jhy/jsoup",
+    "path": "src/main/java/org/jsoup/nodes/Node.java",
+    "parent": "5fe93bffc080529027d051679cb7f5cc3a24cf0d",
+    "commit": "12390349fab508968ca1a7309f3149d7e9f09029",
+    "link": "https://github.com/jhy/jsoup/commit/12390349fab508968ca1a7309f3149d7e9f09029",
+    "before_sha256": "b8861ad428a6c42cc1aa3cb2f9cfe464ca0a08c27dc3e283894744fcb6e6f10f",
+    "after_sha256": "5a8e21930be1a65ae41055a09ba3400dd8a134ad3e693cea61f41cc4242d27ec",
+    "expected": [
+      {
+        "method": "Node.before(Node)",
+        "line": 406,
+        "anchor": "node == this"
+      },
+      {
+        "method": "Node.after(Node)",
+        "line": 435,
+        "anchor": "node == this"
+      }
+    ]
+  },
+  {
+    "id": "J13",
+    "repo": "jhy/jsoup",
+    "path": "src/main/java/org/jsoup/nodes/Element.java",
+    "parent": "f79f21d251453fcf9efc1fe98ca6878e25df5bfc",
+    "commit": "a939fca5c4071843256eb51cdb97c28203f81ae5",
+    "link": "https://github.com/jhy/jsoup/commit/a939fca5c4071843256eb51cdb97c28203f81ae5",
+    "before_sha256": "30c8324d44d0399f5d6c5593a1212aba60cb0af0ddb3316a37ca9bf9a2bd75e1",
+    "after_sha256": "64113061dec074483ca4bcf51a528ca55e511f81da2192e44e626347cc9c6340",
+    "expected": [
+      {
+        "method": "Element.empty()",
+        "line": 1066,
+        "anchor": "childNodes.isEmpty()"
+      }
+    ]
+  },
+  {
+    "id": "J14",
+    "repo": "apache/commons-collections",
+    "path": "src/main/java/org/apache/commons/collections4/iterators/EnumerationIterator.java",
+    "parent": "d7823c1eade26d4fa4cd6f212e75cbac071ccf05",
+    "commit": "9afdac6881976f546cea31e46c4fcfb4ea728618",
+    "link": "https://github.com/apache/commons-collections/commit/9afdac6881976f546cea31e46c4fcfb4ea728618",
+    "before_sha256": "61949e79bf80614d6db8ea36b020a99595c82f2b0370fa19ee10068b36e99f15",
+    "after_sha256": "c4fb1fe5532007a294aa2a8393214125c5a10231520385129ccaf08af8d06299",
+    "expected": [
+      {
+        "method": "EnumerationIterator.remove()",
+        "line": 123,
+        "anchor": "last = null",
+        "side": "after"
+      }
+    ]
+  },
+  {
+    "id": "J15",
+    "repo": "apache/commons-io",
+    "path": "src/main/java/org/apache/commons/io/input/UnsynchronizedBufferedInputStream.java",
+    "parent": "8c9d63e5903e9128388e306fcb84ce550f7d05b0",
+    "commit": "68293cf26c98d40d199d83cbeeee7b4ababf83a5",
+    "link": "https://github.com/apache/commons-io/commit/68293cf26c98d40d199d83cbeeee7b4ababf83a5",
+    "before_sha256": "4117969a2c260ac4f6ebd43874348c8ddd8d3bed4a4cb614219b8ae6508ac966",
+    "after_sha256": "822251c37f4ed5e88ab71250f5a511a9aa351e9e836fc8f9db3f8fd73353e696",
+    "expected": [
+      {
+        "method": "UnsynchronizedBufferedInputStream.fillBuffer(InputStream,byte[])",
+        "line": 210,
+        "anchor": "pos == localBuf.length",
+        "side": "after"
+      }
+    ]
+  },
+  {
+    "id": "J16",
+    "repo": "apache/commons-text",
+    "path": "src/main/java/org/apache/commons/text/io/StringSubstitutorReader.java",
+    "parent": "79083a00a3c593592a42dd975b6e9ed27e35179a",
+    "commit": "01f9e9c7402d3af01ef815c0e19932cb19c29228",
+    "link": "https://github.com/apache/commons-text/commit/01f9e9c7402d3af01ef815c0e19932cb19c29228",
+    "before_sha256": "0ee94f056480b4ed1b55c48d5d00dffaa3eff2e070a011d094047d089d3114cb",
+    "after_sha256": "04c813bc99c3bd52977f07981acc0280bc1cea3412fe5aeeaa67b885a6d4f534",
+    "expected": [
+      {
+        "method": "StringSubstitutorReader.read(char[],int,int)",
+        "line": 276,
+        "anchor": "suffixMatcher.size()",
+        "side": "after"
+      }
+    ]
+  },
+  {
+    "id": "J17",
+    "repo": "junit-team/junit4",
+    "path": "src/main/java/org/junit/runner/Result.java",
+    "parent": "80838a508b8875080c1b59d04f14ebaf74908af0",
+    "commit": "0eb5ce72848d730da5bd6d42902fdd6a8a42055d",
+    "link": "https://github.com/junit-team/junit4/commit/0eb5ce72848d730da5bd6d42902fdd6a8a42055d",
+    "before_sha256": "8456bdf8f03d3ca735a208122db3a7a727c3af26228d4d89ac7be3b7cfaf94ed",
+    "after_sha256": "efec39cef6d40d3b8bd181d8662ac298cad5355bcd093c6b03443883b30d373c",
+    "expected": [
+      {
+        "method": "Result.SerializedForm.<init>(ObjectInputStream.GetField)",
+        "line": 191,
+        "anchor": "ClassNotFoundException",
+        "side": "after"
+      }
+    ]
+  },
+  {
+    "id": "J18",
+    "repo": "apache/commons-csv",
+    "path": "src/main/java/org/apache/commons/csv/CSVRecord.java",
+    "parent": "c6aa7438840d9092058cf303b0ff0758b13abac9",
+    "commit": "a8243854b1cf16a19deff1d71d006d052091c472",
+    "link": "https://github.com/apache/commons-csv/commit/a8243854b1cf16a19deff1d71d006d052091c472",
+    "before_sha256": "c010deee333bfed599aef3d664a0b781157b8d7c1725f863868b57f1a1a62e02",
+    "after_sha256": "154159bac596ae01c07b6c18f704c83bd631c93b2214d20ff8d73e2f6f09ce56",
+    "expected": [
+      {
+        "method": "CSVRecord.putIn(M)",
+        "line": 316,
+        "anchor": "Objects.requireNonNull",
+        "side": "after"
+      }
+    ]
+  },
+  {
+    "id": "J19",
+    "repo": "jhy/jsoup",
+    "path": "src/main/java/org/jsoup/parser/TokeniserState.java",
+    "parent": "37aea49902972cec9a53dc2c65023729f1c3715b",
+    "commit": "81718491972c21a911c5964b2cae06fdc201dfb3",
+    "link": "https://github.com/jhy/jsoup/commit/81718491972c21a911c5964b2cae06fdc201dfb3",
+    "before_sha256": "d6a94fc73b4561011470263872b74b29024ed1ddddf220df636357a1ab35bea0",
+    "after_sha256": "ebdae04deec97275fcb2ff3f7b8e77d7f461cc7ecc210164853479fad0837f2b",
+    "expected": [
+      {
+        "method": "TokeniserState.$enum$EndTagOpen.read(Tokeniser,CharacterReader)",
+        "line": 143,
+        "anchor": "t.commentPending.append('/')",
+        "side": "before"
+      }
+    ]
+  },
+  {
+    "id": "J20",
+    "repo": "google/gson",
+    "path": "gson/src/main/java/com/google/gson/internal/bind/TypeAdapters.java",
+    "parent": "c616243d1d78c0466b53be39f893094ebb7c6918",
+    "commit": "e83ef91dc7614e6f8fb5ea8dd3fd67530602f05c",
+    "link": "https://github.com/google/gson/commit/e83ef91dc7614e6f8fb5ea8dd3fd67530602f05c",
+    "before_sha256": "f5b272c1e93bafcb3fee1672ac1d8eaf7a5f66cf6bd76fa7776475f6f605d308",
+    "after_sha256": "c03e60f45515db593fd7b9914446c85c4997ed13d5c5c736d65b1c3194a7da47",
+    "expected": [
+      {
+        "method": "TypeAdapters.$field$BYTE.write(JsonWriter,Number)",
+        "line": 220,
+        "anchor": "value.byteValue()",
+        "side": "after"
+      },
+      {
+        "method": "TypeAdapters.$field$SHORT.write(JsonWriter,Number)",
+        "line": 255,
+        "anchor": "value.shortValue()"
+      },
+      {
+        "method": "TypeAdapters.$field$INTEGER.write(JsonWriter,Number)",
+        "line": 283,
+        "anchor": "value.intValue()"
+      }
+    ]
+  }
+]

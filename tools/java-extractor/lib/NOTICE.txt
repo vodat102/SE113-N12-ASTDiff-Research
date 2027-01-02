@@ -1,0 +1,9 @@
+JavaParser Core 3.26.3
+Copyright (C) 2007-2010 Júlio Vilmar Gesser
+Copyright (C) 2011, 2013-2024 The JavaParser Team
+Upstream https://github.com/javaparser/javaparser
+This distribution uses the unmodified Maven Central artifact under the Apache License, Version 2.0.
+License text is in LICENSE-APACHE-2.0.txt.
+Artifact https://repo.maven.apache.org/maven2/com/github/javaparser/javaparser-core/3.26.3/javaparser-core-3.26.3.jar
+SHA-256 a24c4fa7799ffe0c7a9af11d4eecd757098ed4498f86067bf28b46b2bfea1833
+SHA-1 aa91fa91359b1db13695f9c908a2795766ebc9a9 (matched Maven Central .sha1)

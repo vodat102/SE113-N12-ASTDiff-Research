@@ -1,0 +1,136 @@
+{
+  "gemini": {
+    "screen_rows": 658,
+    "screen_unknown": 17,
+    "screen_conflicts": 61,
+    "screen_unlinked_conflicts": 30,
+    "initial_linked": {
+      "conflicts": 31,
+      "repeated": 26,
+      "percent": 83.9,
+      "slots": 22,
+      "slots_with_repeat": 19
+    },
+    "reviewed": {
+      "conflicts": 31,
+      "repeated": 26,
+      "percent": 83.9,
+      "slots": 22,
+      "slots_with_repeat": 19
+    },
+    "initial_reached": {
+      "conflicts": 24,
+      "repeated": 19,
+      "percent": 79.2,
+      "slots": 18,
+      "slots_with_repeat": 15
+    },
+    "reached": {
+      "conflicts": 24,
+      "repeated": 19,
+      "percent": 79.2,
+      "slots": 18,
+      "slots_with_repeat": 15
+    },
+    "source_only": {
+      "conflicts": 7,
+      "repeated": 7,
+      "percent": 100.0,
+      "slots": 5,
+      "slots_with_repeat": 5
+    },
+    "with_uuid_check": {
+      "conflicts": 31,
+      "repeated": 26,
+      "percent": 83.9,
+      "slots": 22,
+      "slots_with_repeat": 19
+    },
+    "strata": {
+      "gemini_conflict_unlinked": {
+        "n": 4,
+        "label_changes": 0
+      },
+      "gemini_match_linked": {
+        "n": 4,
+        "label_changes": 0
+      },
+      "gemini_match_unlinked": {
+        "n": 4,
+        "label_changes": 0
+      },
+      "gemini_unknown_or_excluded": {
+        "n": 4,
+        "label_changes": 4
+      }
+    },
+    "original_row_label_changes": 5
+  },
+  "groq": {
+    "screen_rows": 1597,
+    "screen_unknown": 123,
+    "screen_conflicts": 219,
+    "screen_unlinked_conflicts": 181,
+    "initial_linked": {
+      "conflicts": 38,
+      "repeated": 33,
+      "percent": 86.8,
+      "slots": 30,
+      "slots_with_repeat": 26
+    },
+    "reviewed": {
+      "conflicts": 39,
+      "repeated": 34,
+      "percent": 87.2,
+      "slots": 31,
+      "slots_with_repeat": 27
+    },
+    "initial_reached": {
+      "conflicts": 31,
+      "repeated": 26,
+      "percent": 83.9,
+      "slots": 25,
+      "slots_with_repeat": 21
+    },
+    "reached": {
+      "conflicts": 32,
+      "repeated": 27,
+      "percent": 84.4,
+      "slots": 26,
+      "slots_with_repeat": 22
+    },
+    "source_only": {
+      "conflicts": 7,
+      "repeated": 7,
+      "percent": 100.0,
+      "slots": 5,
+      "slots_with_repeat": 5
+    },
+    "with_uuid_check": {
+      "conflicts": 39,
+      "repeated": 34,
+      "percent": 87.2,
+      "slots": 31,
+      "slots_with_repeat": 27
+    },
+    "strata": {
+      "groq_conflict_unlinked": {
+        "n": 4,
+        "label_changes": 0
+      },
+      "groq_match_linked": {
+        "n": 4,
+        "label_changes": 0
+      },
+      "groq_match_unlinked": {
+        "n": 4,
+        "label_changes": 0
+      },
+      "groq_unknown_or_excluded": {
+        "n": 4,
+        "label_changes": 2
+      }
+    },
+    "original_row_label_changes": 2
+  }
+}

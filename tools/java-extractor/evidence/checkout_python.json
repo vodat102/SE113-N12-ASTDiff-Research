@@ -1,0 +1,38 @@
+{
+  "changed_functions": [
+    "late_checkout_rate"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "late_checkout_rate": {
+      "params": [
+        "hour",
+        "minute"
+      ],
+      "via": [
+        "t"
+      ]
+    }
+  },
+  "callers": {
+    "late_checkout_rate": [
+      "late_checkout_fee"
+    ]
+  },
+  "edits": [
+    {
+      "op": "MODIFIED",
+      "kind": "If-Condition",
+      "path": "def late_checkout_rate(hour, minute=0)",
+      "before_lines": "L3",
+      "after_lines": "L3",
+      "details": [
+        "operator `<` → `<=` in `t <= 12 * 60`"
+      ],
+      "elif_": false,
+      "function": "late_checkout_rate",
+      "before_src": "if t < 12 * 60:\n    return 0\nelif t <= 15 * 60:\n    return 30\nelif t <= 18 * 60:\n    return 50",
+      "after_src": "if t <= 12 * 60:\n    return 0\nelif t <= 15 * 60:\n    return 30\nelif t <= 18 * 60:\n    return 50"
+    }
+  ]
+}

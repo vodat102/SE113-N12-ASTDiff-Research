@@ -1,0 +1,21 @@
+{
+  "input_sha256": "c152e47a7e485bad50138e69fdc6cdc2218895d74c0393d62e70ed6d64a2d24c",
+  "python_extractor_sha256": "639b27f1dddbcff29f3adea2489c43d6ea6f0adffe84ab74660c7685905e0aac",
+  "validated": [
+    "P01_late_checkout_fee",
+    "P02_early_checkin_surcharge",
+    "P03_cancel_refund",
+    "P04_hourly_charge",
+    "P05_validate_hourly",
+    "P06_validate_nights",
+    "P07_select_best_discount",
+    "P08_voucher_cap",
+    "P09_interval_conflict",
+    "P10_room_availability",
+    "P11_guest_age",
+    "P12_extra_person_surcharge",
+    "P13_settle_amount_due",
+    "P14_room_transition",
+    "P15_password_length"
+  ]
+}

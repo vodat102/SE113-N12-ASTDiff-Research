@@ -1,0 +1,9 @@
+provider,run,both,D_only,G_only,neither
+gemini,1,7,3,1,8
+gemini,2,5,5,2,7
+gemini,3,5,7,2,5
+gemini,ALL,17,15,5,20
+groq,1,5,4,5,5
+groq,2,4,6,2,7
+groq,3,3,8,2,6
+groq,ALL,12,18,9,18

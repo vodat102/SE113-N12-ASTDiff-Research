@@ -1,0 +1,11 @@
+uid=1000 gid=1000 groups=1000
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+CapEff:	0000000000000000
+python-tabulate before _afterpoint '12.34e5' 4
+python-tabulate after _afterpoint '12.34e5' 4
+python-tabulate before _afterpoint '1e3' 0
+python-tabulate after _afterpoint '1e3' 1
+tenacity before find_ordinal 111 'st'
+tenacity after find_ordinal 111 'th'
