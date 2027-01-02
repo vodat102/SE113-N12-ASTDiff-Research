@@ -1,0 +1,14 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "contrast": "D-G",
+  "exploratory": true,
+  "projects": 19,
+  "changes": 19,
+  "df": 18,
+  "effect_pp": 17.543859649122805,
+  "ci95_pp": [
+    -2.0369517832838384,
+    37.12467108152945
+  ],
+  "p_two_sided": 0.07605463667903213
+}

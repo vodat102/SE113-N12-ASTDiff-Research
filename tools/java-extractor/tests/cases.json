@@ -1,0 +1,446 @@
+[
+  {
+    "id": "T01",
+    "description": "Đổi biên so sánh",
+    "before": "class A { boolean f(int n){ return n < 720; } }",
+    "after": "class A { boolean f(int n){ return n <= 720; } }",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "Operator",
+    "old": "<",
+    "new": "<=",
+    "params": [
+      "n"
+    ],
+    "one": true
+  },
+  {
+    "id": "T02",
+    "description": "Đổi hằng số ngưỡng",
+    "before": "class A { boolean f(int n){ return n < 720; } }",
+    "after": "class A { boolean f(int n){ return n < 721; } }",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "IntegerLiteralExpr",
+    "old": "720",
+    "new": "721",
+    "params": [
+      "n"
+    ],
+    "one": true
+  },
+  {
+    "id": "T03",
+    "description": "Chèn nhánh bảo vệ",
+    "before": "class A{int f(int n){return n;}}",
+    "after": "class A{int f(int n){if(n<0)return 0; return n;}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "IfStmt",
+    "op": "INSERTED",
+    "params": [
+      "n"
+    ]
+  },
+  {
+    "id": "T04",
+    "description": "Bỏ nhánh bảo vệ",
+    "before": "class A{int f(int n){if(n<0)return 0; return n;}}",
+    "after": "class A{int f(int n){return n;}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "IfStmt",
+    "op": "DELETED"
+  },
+  {
+    "id": "T05",
+    "description": "Định dạng, Javadoc và chú thích",
+    "before": "class A { boolean f(int n){ return n < 720; } }",
+    "after": "/** ABC */\nclass A{\n boolean f(int n) { // note\n  return n /*ok*/ < 720;\n } }",
+    "methods": []
+  },
+  {
+    "id": "T06",
+    "description": "Không thay đổi",
+    "before": "class A { boolean f(int n){ return n < 1; } }",
+    "after": "class A { boolean f(int n){ return n < 1; } }",
+    "methods": []
+  },
+  {
+    "id": "T07",
+    "description": "Chỉ sửa một overload",
+    "before": "class A{int f(int n){return n+1;} int f(String n){return n.length();}}",
+    "after": "class A{int f(int n){return n+2;} int f(String n){return n.length();}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "IntegerLiteralExpr"
+  },
+  {
+    "id": "T08",
+    "description": "Hàm gọi cùng lớp",
+    "before": "class A{int f(int n){return n+1;} int g(int y){return this.f(y);}}",
+    "after": "class A{int f(int n){return n+2;} int g(int y){return this.f(y);}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "callers": [
+      "A.g(int)"
+    ]
+  },
+  {
+    "id": "T09",
+    "description": "Lời gọi mơ hồ cùng số đối số",
+    "before": "class A{int f(int n){return n+1;} int f(String n){return 0;} int g(){return f(3);}}",
+    "after": "class A{int f(int n){return n+2;} int f(String n){return 0;} int g(){return f(3);}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "ambiguous": [
+      "A.g()"
+    ],
+    "callers": []
+  },
+  {
+    "id": "T10",
+    "description": "Lớp thành viên lồng nhau",
+    "before": "class A{int f(int x){return x;} class B{int f(int n){return n+9;}}}",
+    "after": "class A{int f(int x){return x;} class B{int f(int n){return n+8;}}}",
+    "methods": [
+      "A.B.f(int)"
+    ]
+  },
+  {
+    "id": "T11",
+    "description": "Constructor",
+    "before": "class A{int x; A(int v){this.x=v+1;}}",
+    "after": "class A{int x; A(int v){this.x=v+2;}}",
+    "methods": [
+      "A.<init>(int)"
+    ],
+    "params": [
+      "v"
+    ]
+  },
+  {
+    "id": "T12",
+    "description": "Bản ghi và constructor rút gọn",
+    "before": "record A(int x){ A { if(x<0) throw new IllegalArgumentException(); }}",
+    "after": "record A(int x){ A { if(x<=0) throw new IllegalArgumentException(); }}",
+    "methods": [
+      "A.<init>(int)"
+    ],
+    "params": [
+      "x"
+    ]
+  },
+  {
+    "id": "T13",
+    "description": "Thay tên phương thức",
+    "before": "class A{int f(int x){return x;}}",
+    "after": "class A{int g(int x){return x;}}",
+    "methods": [
+      "A.f(int)",
+      "A.g(int)"
+    ],
+    "ops": [
+      "DELETED",
+      "INSERTED"
+    ]
+  },
+  {
+    "id": "T14",
+    "description": "Đổi kiểu tham số",
+    "before": "class A{void f(int x){}}",
+    "after": "class A{void f(long x){}}",
+    "methods": [
+      "A.f(int)",
+      "A.f(long)"
+    ],
+    "ops": [
+      "DELETED",
+      "INSERTED"
+    ]
+  },
+  {
+    "id": "T15",
+    "description": "Thay kiểu trả về",
+    "before": "class A{int f(int x){return x;}}",
+    "after": "class A{long f(int x){return x;}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "PrimitiveType"
+  },
+  {
+    "id": "T16",
+    "description": "Sửa biến thành viên",
+    "before": "class A{final int cap=10; int f(int n){return cap;}}",
+    "after": "class A{final int cap=20; int f(int n){return cap;}}",
+    "methods": [],
+    "fields": [
+      "A.cap"
+    ]
+  },
+  {
+    "id": "T17",
+    "description": "Thay đổi import",
+    "before": "import java.util.List; class A{}",
+    "after": "import java.util.Set; class A{}",
+    "methods": [],
+    "outside": "imports"
+  },
+  {
+    "id": "T18",
+    "description": "Cắt lát qua hai biến cục bộ",
+    "before": "class A{int f(int n){int a=n*2;int b=a+2;return b+1;}}",
+    "after": "class A{int f(int n){int a=n*2;int b=a+2;return b+3;}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "params": [
+      "n"
+    ],
+    "via": [
+      "a",
+      "b"
+    ]
+  },
+  {
+    "id": "T19",
+    "description": "Giữ điều kiện bao quanh",
+    "before": "class A{int f(int n){if(n>5){return 1;}return 0;}}",
+    "after": "class A{int f(int n){if(n>5){return 2;}return 0;}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "params": [
+      "n"
+    ],
+    "guard": "n>5"
+  },
+  {
+    "id": "T20",
+    "description": "Chèn hàm mới",
+    "before": "class A{}",
+    "after": "class A{int f(int n){return n;}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "MethodDeclaration",
+    "op": "INSERTED"
+  },
+  {
+    "id": "T21",
+    "description": "Xóa phương thức",
+    "before": "class A{int f(int n){return n;}}",
+    "after": "class A{}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "MethodDeclaration",
+    "op": "DELETED"
+  },
+  {
+    "id": "T22",
+    "description": "Lỗi cú pháp ở After",
+    "before": "class A { boolean f(int n){ return n < 1; } }",
+    "after": "class A{ int f( }",
+    "methods": [],
+    "error": "after"
+  },
+  {
+    "id": "T23",
+    "description": "Trùng chữ ký cú pháp",
+    "before": "class A { boolean f(int n){ return n < 1; } }",
+    "after": "class A{void f(int x){} void f(int y){}}",
+    "methods": [],
+    "error": "Duplicate"
+  },
+  {
+    "id": "T24",
+    "description": "Đổi dấu toán tử trong biểu thức lồng",
+    "before": "class A { boolean f(int n){ return n + 2 < 12; } }",
+    "after": "class A { boolean f(int n){ return n + 2 >= 12; } }",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "Operator",
+    "old": "<",
+    "new": ">=",
+    "one": true
+  },
+  {
+    "id": "T25",
+    "description": "Thay đối số ở cùng vị trí",
+    "before": "class A{int f(int n){return g(1,n,n);}}",
+    "after": "class A{int f(int n){return g(1,2,n);}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "IntegerLiteralExpr",
+    "old": "n",
+    "new": "2",
+    "one": true
+  },
+  {
+    "id": "T26",
+    "description": "Nối điều kiện vào biểu thức dài",
+    "before": "class A { boolean f(int n){ return n>0 && n<4; } }",
+    "after": "class A { boolean f(int n){ return n>0 && n<4 && n!=2; } }",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "ExpressionExtended",
+    "one": true
+  },
+  {
+    "id": "T27",
+    "description": "Vòng lặp và toán tử hậu tố",
+    "before": "class A{void f(int n){for(int i=0;i<n;i++) {}}}",
+    "after": "class A{void f(int n){for(int i=0;i<n;i--) {}}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "Operator",
+    "old": "++",
+    "new": "--"
+  },
+  {
+    "id": "T28",
+    "description": "Thay lời gọi có receiver",
+    "before": "class A{int f(int n){return Math.max(n,2);}}",
+    "after": "class A{int f(int n){return Math.min(n,2);}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "SimpleName",
+    "calls": [
+      "min"
+    ]
+  },
+  {
+    "id": "T29",
+    "description": "Tham số varargs",
+    "before": "class A{int f(String... xs){return xs.length+1;}}",
+    "after": "class A{int f(String... xs){return xs.length+2;}}",
+    "methods": [
+      "A.f(String...)"
+    ]
+  },
+  {
+    "id": "T30",
+    "description": "Biểu thức switch Java 21",
+    "before": "class A{int f(int n){return switch(n){case 0 -> 2; default -> 3;};}}",
+    "after": "class A{int f(int n){return switch(n){case 0 -> 4; default -> 3;};}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "IntegerLiteralExpr"
+  },
+  {
+    "id": "T31",
+    "description": "Lambda trong phương thức",
+    "before": "class A{void f(int n){xs.forEach(x -> use(x+n));}}",
+    "after": "class A{void f(int n){xs.forEach(x -> use(x-n));}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "Operator",
+    "params": [
+      "n"
+    ]
+  },
+  {
+    "id": "T32",
+    "description": "Tham số generic có dấu phẩy",
+    "before": "class A{int f(Map<String, Integer> x){return x.size()+1;}}",
+    "after": "class A{int f(Map<String, Integer> x){return x.size()+2;}}",
+    "methods": [
+      "A.f(Map<String,Integer>)"
+    ]
+  },
+  {
+    "id": "T33",
+    "description": "CRLF, tab, emoji trước toán tử",
+    "before": "class A{\r\n\tboolean f(int n){String s=\"🙂\";return n<7;}\r\n}",
+    "after": "class A{\r\n\tboolean f(int n){String s=\"🙂\";return n<=7;}\r\n}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "Operator",
+    "new": "<=",
+    "line": 2,
+    "range_text": "<=",
+    "one": true
+  },
+  {
+    "id": "T34",
+    "description": "Giữ khoảng trắng có nghĩa trong chuỗi",
+    "before": "class A{String f(int n){return \"a b\";}}",
+    "after": "class A{String f(int n){return \"a  b\";}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "StringLiteralExpr",
+    "new": "\"a  b\""
+  },
+  {
+    "id": "T35",
+    "description": "Đổi thứ tự hàm",
+    "before": "class A{void f(){}void g(){}}",
+    "after": "class A{void g(){}void f(){}}",
+    "methods": []
+  },
+  {
+    "id": "T36",
+    "description": "Ghi nhận thay đổi ngoài phạm vi hàm",
+    "before": "class A{static {setup(1);}}",
+    "after": "class A{static {setup(2);}}",
+    "methods": [],
+    "outside": "other members A"
+  },
+  {
+    "id": "T37",
+    "description": "Chỉ ghi nhận thân lớp ẩn danh trong hàm bao",
+    "before": "class A{void f(int n){new R(){void g(){go(1);}};}}",
+    "after": "class A{void f(int n){new R(){void g(){go(2);}};}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "IntegerLiteralExpr"
+  },
+  {
+    "id": "T38",
+    "description": "Thêm phương thức trong interface",
+    "before": "interface A{}",
+    "after": "interface A{void f(int n);}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "op": "INSERTED"
+  },
+  {
+    "id": "T39",
+    "description": "Thay toán tử gán",
+    "before": "class A{void f(int n){n+=3;}}",
+    "after": "class A{void f(int n){n-=3;}}",
+    "methods": [
+      "A.f(int)"
+    ],
+    "kind": "Operator",
+    "old": "+=",
+    "new": "-="
+  },
+  {
+    "id": "T40",
+    "description": "Cùng cây sau thay đổi kết thúc dòng",
+    "before": "class A { boolean f(int n){ return n<9; } }\r\n",
+    "after": "class A { boolean f(int n){ return n<9; } }\n",
+    "methods": []
+  }
+]

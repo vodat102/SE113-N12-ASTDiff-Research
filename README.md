@@ -1,4 +1,35 @@
-# AST-Diff Augmented LLM-Based Regression Test Generation for Requirement-Driven Software Evolution: A Pilot Study
+# Disentangling Code Changes and Behavioral Rationales in LLM-Based Regression Test Generation
+
+SE113, Group 12 (N12), UIT – VNU-HCM. The repository includes the original 135-suite Python pilot, the 315-suite controlled HMS study (P0) and the held-out Python study (P1). Arm identifiers differ between P0 and P1.
+
+- [P1 study and replay instructions](experiments/p1/README.md) · [Results](experiments/p1/evidence/tables.md) · [Evidence map](experiments/p1/docs/TRACEABILITY.md)
+- [P0 results](experiments/p0/evaluation/tables_p0.md)
+- [Java AST-Diff extractor and separate development checks](tools/java-extractor/README.md)
+
+P1 covers 19 changes across 19 Python projects, seven arms, three runs, and two models (798 scheduled suites). In the primary Gemini contrast, predicting behavior before generation yielded 32/57 DETECT suites and draft review yielded 22/57. The difference was +17.54 percentage points (95% project-clustered interval −2.04 to +37.12, p = .076). The two procedures share a two-stage limit. Token use can differ. DETECT measures discrimination between versions. Correctness against requirements needs independent evidence.
+
+## Held-out study (P1)
+
+Each cell counts DETECT suites out of 57. A–C write tests directly with both modules, both modules plus a textual diff, or both modules plus an AST slice. D–F first predict behavior under the corresponding context. G uses the two modules to draft and then review tests.
+
+| Model | A | B | C | D | E | F | G |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Gemini 3.5 Flash-Lite | 23 | 35 | 29 | 32 | 40 | 35 | 22 |
+| GPT-OSS 120B | 19 | 29 | 34 | 30 | 27 | 38 | 21 |
+
+Run from `experiments/p1` with the [specified environment](experiments/p1/README.md). These checks use saved evidence and need no model keys.
+
+```sh
+python -B replay_evidence.py
+python -B replay_labels.py
+python -B replay_rq3.py
+```
+
+See the [RQ3 review amendment](experiments/p1/docs/RQ3.md) for the scope of the targeted author review. Full pytest replay requires the private response archive. The Java check evaluates changed-method localization separately.
+
+## Earlier HMS studies
+
+The following sections preserve the P0 and pilot evidence. Table and section references below refer to the earlier HMS manuscript.
 
 SE113, Team 12, UIT – VNU-HCM. The pilot evaluated **135 suites**. The controlled follow-up (P0) evaluated **315 suites** containing **945 cases** on the same 15 Python changes. The two experiments are reported separately.
 
@@ -155,7 +186,9 @@ The exact McNemar test of DETECT against not DETECT, paired by pair (Table VI), 
 │   ├── tests/                    # generator tests (offline)
 │   ├── outputs_run{1,2,3}/       # raw pilot responses and Stage 1 rationales
 │   └── results/                  # TV4's metrics for pilot runs 1–3 (CSV + JSON)
+├── tools/java-extractor/         # separate Java localization checks
 └── experiments/
+    ├── p1/                       # held-out Python study and replay scripts
     ├── extraction/               # ΔAST slices (txt + json), extraction_summary.csv, llm_inputs.jsonl, observed probe outputs
     ├── generated_tests/run{1,2,3}/{baseline,delta_ast,delta_ast_v2}/P01…P15/test_*.py
     ├── p0/                       # plan.jsonl, run_config.json, requests.jsonl, extraction/, generated_tests/, rationales/, logs/, evaluation/

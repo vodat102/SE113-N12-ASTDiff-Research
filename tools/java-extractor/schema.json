@@ -1,0 +1,125 @@
+{
+  "type": "object",
+  "required": [
+    "changed_functions",
+    "changed_globals",
+    "input_slice",
+    "callers",
+    "edits"
+  ],
+  "properties": {
+    "changed_functions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "changed_globals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "input_slice": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "params",
+          "via"
+        ],
+        "properties": {
+          "params": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "via": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "callers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "edits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "op",
+          "kind",
+          "path",
+          "function",
+          "before_lines",
+          "after_lines",
+          "before_src",
+          "after_src",
+          "details",
+          "elif_"
+        ],
+        "properties": {
+          "op": {
+            "enum": [
+              "INSERTED",
+              "MODIFIED",
+              "DELETED"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "function": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "before_lines": {
+            "type": "string"
+          },
+          "after_lines": {
+            "type": "string"
+          },
+          "before_src": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "after_src": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "elif_": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Team12 structural change interchange v1 \u00b7 common fields"
+}

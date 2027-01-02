@@ -1,0 +1,18 @@
+### ΔAST
+[INSERTED MethodDeclaration] Rates.added() > method |  -> L9
+  + void added() {}
+[INSERTED IfStmt] Rates.fee(int) > method > body > statements[0] |  -> L7
+  + if (free(n)) return 0;
+[MODIFIED Operator] Rates.free(int) > method > body > statements[0] > expression | L2 -> L2
+  - <
+  + <=
+[MODIFIED IntegerLiteralExpr] Rates.limit() > method > body > statements[0] > expression | L5 -> L8
+  - 2
+  + 3
+[DELETED MethodDeclaration] Rates.retired() > method | L6 -> 
+  - void retired() {}
+Rates.added() | parameters: [] | via: [] | callers: []
+Rates.fee(int) | parameters: ['n'] | via: [] | callers: []
+Rates.free(int) | parameters: ['n'] | via: [] | callers: []
+Rates.limit() | parameters: [] | via: [] | callers: []
+Rates.retired() | parameters: [] | via: [] | callers: []

@@ -1,0 +1,7 @@
+### Java extraction feasibility
+
+We implemented a syntax-based Java change extractor using JavaParser Core 3.26.3 and a Python alignment layer. The tool matches methods by enclosing type, name and syntactic parameter types. It reports source ranges, changed operators, candidate parameter dependencies and same-class caller candidates. We checked a shared JSON schema against 15 Python development pairs and 20 Java file pairs.
+
+The extractor passed 40 constructed regression checks. On 20 purposively selected parent–child file pairs from eight Java projects, its changed-method sets matched the manually recorded expectations for all 20 pairs, including one Javadoc-only change. For each of 22 selected anchor lines, at least one edit range covered the anchor in the expected method and version. The earlier JDK visitor matched 18 method sets and stopped on duplicate signatures in the other two files. Distinguishing enum constants and directly assigned anonymous classes by their enclosing declarations addressed these collisions.
+
+The examples informed implementation decisions, so these figures are development checks. They do not estimate accuracy on unseen repositories. The checks do not establish complete data-flow or call resolution. We did not generate or execute JUnit suites in this evaluation and draw no inference about Java test generation or the incremental benefit of AST context.

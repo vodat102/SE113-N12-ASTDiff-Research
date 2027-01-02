@@ -1,0 +1,26 @@
+{
+  "gemini": {
+    "pairs": 57,
+    "projects": 19,
+    "matched_cases": 1185,
+    "after_cases": 1185,
+    "D_detect": 32,
+    "D_tokens": 220517,
+    "G_detect": 22,
+    "G_tokens": 226368,
+    "D_only": 15,
+    "G_only": 5
+  },
+  "groq": {
+    "pairs": 51,
+    "projects": 19,
+    "matched_cases": 1192,
+    "after_cases": 1207,
+    "D_detect": 29,
+    "D_tokens": 254767,
+    "G_detect": 20,
+    "G_tokens": 199963,
+    "D_only": 17,
+    "G_only": 8
+  }
+}

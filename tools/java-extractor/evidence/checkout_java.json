@@ -1,0 +1,149 @@
+{
+  "changed_functions": [
+    "Checkout.lateCheckoutRate(int,int)"
+  ],
+  "changed_globals": [],
+  "input_slice": {
+    "Checkout.lateCheckoutRate(int,int)": {
+      "params": [
+        "hour",
+        "minute"
+      ],
+      "via": [
+        "t"
+      ]
+    }
+  },
+  "callers": {
+    "Checkout.lateCheckoutRate(int,int)": [
+      "Checkout.lateCheckoutFee(int,int,int)"
+    ]
+  },
+  "edits": [
+    {
+      "op": "MODIFIED",
+      "kind": "Operator",
+      "function": "Checkout.lateCheckoutRate(int,int)",
+      "path": "Checkout.lateCheckoutRate(int,int) > method > body > statements[1] > condition",
+      "details": [
+        "Operator: < -> <="
+      ],
+      "elif_": false,
+      "before_lines": "L4",
+      "before_range": [
+        4,
+        15,
+        4,
+        15
+      ],
+      "before_src": "<",
+      "before_guards": [
+        "t < 12 * 60"
+      ],
+      "after_lines": "L4",
+      "after_range": [
+        4,
+        15,
+        4,
+        16
+      ],
+      "after_src": "<=",
+      "after_guards": [
+        "t <= 12 * 60"
+      ]
+    }
+  ],
+  "methods": {
+    "Checkout.lateCheckoutRate(int,int)": {
+      "operation": "MODIFIED",
+      "before": {
+        "range": [
+          2,
+          5,
+          8,
+          5
+        ],
+        "parameters": [
+          {
+            "name": "hour",
+            "type": "int"
+          },
+          {
+            "name": "minute",
+            "type": "int"
+          }
+        ],
+        "calls": [],
+        "callers": [
+          "Checkout.lateCheckoutFee(int,int,int)"
+        ],
+        "ambiguous_callers": [],
+        "operators": [
+          "+",
+          "*",
+          "<",
+          "*",
+          "<=",
+          "*",
+          "<=",
+          "*"
+        ],
+        "input_slice": {
+          "params": [
+            "hour",
+            "minute"
+          ],
+          "via": [
+            "t"
+          ]
+        }
+      },
+      "after": {
+        "range": [
+          2,
+          5,
+          8,
+          5
+        ],
+        "parameters": [
+          {
+            "name": "hour",
+            "type": "int"
+          },
+          {
+            "name": "minute",
+            "type": "int"
+          }
+        ],
+        "calls": [],
+        "callers": [
+          "Checkout.lateCheckoutFee(int,int,int)"
+        ],
+        "ambiguous_callers": [],
+        "operators": [
+          "+",
+          "*",
+          "<=",
+          "*",
+          "<=",
+          "*",
+          "<=",
+          "*"
+        ],
+        "input_slice": {
+          "params": [
+            "hour",
+            "minute"
+          ],
+          "via": [
+            "t"
+          ]
+        }
+      }
+    }
+  },
+  "other_changes": [],
+  "language": "java",
+  "parser": "javaparser-core 3.26.3",
+  "schema_version": "1.0"
+}

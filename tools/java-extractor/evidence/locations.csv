@@ -1,0 +1,23 @@
+﻿id,method,side,target_line,matched,ranges,kinds
+J01,"ComparatorChain.setComparator(int,Comparator<E>)",after,297,1,L297,MethodCallExpr
+J02,"FixedSizeSortedMap.putAll(Map<? extends K, ? extends V>)",after,147,1,L147,UnaryExpr
+J03,BoundedReader.reset(),after,183,1,L183,ExpressionStmt
+J04,"UnsynchronizedByteArrayInputStream.<init>(byte[],int,int)",after,248,1,L248,CastExpr
+J05,"CharSequenceUtils.indexOf(CharSequence,CharSequence,int)",after,110,1,L110-L113,IfStmt
+J06,"StringMatcher.isMatch(CharSequence,int,int,int)",after,146,1,L146,SimpleName
+J07,ExtendedBufferedReader.read(),after,263,1,L263,ExpressionExtended
+J09,JsonTreeWriter.value(Number),after,226,1,L226,BinaryExpr
+J10,ErrorReportingRunner.getDescription(),after,40,1,L40-L42,ForStmt
+J11,"Assert.assertNotEquals(String,float,float,float)",after,599,1,L599,MethodCallExpr
+J12,Node.before(Node),after,406,1,L406,IfStmt
+J12,Node.after(Node),after,435,1,L435,IfStmt
+J13,Element.empty(),after,1066,1,L1066,IfStmt
+J14,EnumerationIterator.remove(),after,123,1,L123,ExpressionStmt
+J15,"UnsynchronizedBufferedInputStream.fillBuffer(InputStream,byte[])",after,210,1,L210,ExpressionShortened
+J16,"StringSubstitutorReader.read(char[],int,int)",after,276,1,L276,AssignExpr
+J17,Result.SerializedForm.<init>(ObjectInputStream.GetField),after,191,1,L191,ClassOrInterfaceType
+J18,CSVRecord.putIn(M),after,316,1,L316,ExpressionStmt
+J19,"TokeniserState.$enum$EndTagOpen.read(Tokeniser,CharacterReader)",before,143,1,L143,ExpressionStmt
+J20,"TypeAdapters.$field$BYTE.write(JsonWriter,Number)",after,220,1,L220,CastExpr
+J20,"TypeAdapters.$field$SHORT.write(JsonWriter,Number)",after,255,1,L255,CastExpr
+J20,"TypeAdapters.$field$INTEGER.write(JsonWriter,Number)",after,283,1,L283,CastExpr
